@@ -12,3 +12,4 @@ run_worker_first = true
 binding = "DB"
 database_name = "hospital-assistant-db"
 database_id = "d3c6eb4d-6a94-4091-99d2-695432d0eb3b"
+\n[ai]\nbinding = "AI"\n
