@@ -70,6 +70,7 @@ export default {
       if(request.method==="POST"){
         const body=await request.json(), fields=cfg.fields.filter(f=>body[f]!==undefined);
         if((!body.name_ar || !body.name_en) || (!fields.includes("name_ar") || !fields.includes("name_en")))return json({error:"الاسم بالعربية والإنجليزية مطلوب."},400);
+        if(key==="departments") body.name=String(body.name_ar).trim()+" ["+String(body.floor||"").trim()+"]";
         const vals=fields.map(f=>body[f]);
         const result=await env.DB.prepare("INSERT INTO "+cfg.table+" ("+fields.join(",")+") VALUES ("+fields.map(()=>"?").join(",")+")").bind(...vals).run();
         return json({ok:true,id:result.meta.last_row_id},201);
@@ -78,6 +79,14 @@ export default {
       if(request.method==="PUT"){
         const body=await request.json(), fields=cfg.fields.filter(f=>body[f]!==undefined);
         if(!fields.length)return json({error:"لا توجد حقول للتحديث."},400);
+        if(key==="departments"){
+          const current=await env.DB.prepare("SELECT name_ar,floor FROM departments WHERE id=?").bind(id).first();
+          if(!current)return json({error:"القسم غير موجود."},404);
+          const nextName=body.name_ar!==undefined?body.name_ar:current.name_ar;
+          const nextFloor=body.floor!==undefined?body.floor:current.floor;
+          body.name=String(nextName||"").trim()+" ["+String(nextFloor||"").trim()+"]";
+          if(!fields.includes("name"))fields.push("name");
+        }
         const result=await env.DB.prepare("UPDATE "+cfg.table+" SET "+fields.map(f=>f+"=?").join(",")+" WHERE id=?").bind(...fields.map(f=>body[f]),id).run();
         return json({ok:true,changes:result.meta.changes});
       }
