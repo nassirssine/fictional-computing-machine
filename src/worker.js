@@ -2,9 +2,9 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
 const entities = {
-  departments: { table:"departments", fields:["name_ar","name_en","floor","description_ar","description_en","image_url"] },
-  clinics: { table:"clinics", fields:["department_id","name_ar","name_en","clinic_number","route_description_ar","route_description_en","route_image_url"] },
-  doctors: { table:"doctors", fields:["clinic_id","name_ar","name_en","specialty_ar","specialty_en","schedule","days_off","image_url"] }
+  departments: { table:"departments", fields:["name","name_ar","name_en","floor","description_ar","description_en","image_url"] },
+  clinics: { table:"clinics", fields:["department_id","name","name_ar","name_en","clinic_number","route_description_ar","route_description_en","route_image_url"] },
+  doctors: { table:"doctors", fields:["clinic_id","name","name_ar","name_en","specialty_ar","specialty_en","schedule","days_off","image_url"] }
 };
 
 export default {
@@ -36,14 +36,14 @@ export default {
         if(request.method==="POST"){
           const body=await request.json();
           if(!body.code || !body.label_ar || !body.label_en) return json({error:"رمز QR واسم الموقع بالعربية والإنجليزية مطلوبان."},400);
-          const result=await env.DB.prepare("INSERT INTO qr_locations (code,label_ar,label_en,floor,description_ar,description_en) VALUES (?,?,?,?,?,?)")
-            .bind(String(body.code).trim(),String(body.label_ar).trim(),String(body.label_en).trim(),body.floor||"",body.description_ar||"",body.description_en||"").run();
+          const result=await env.DB.prepare("INSERT INTO qr_locations (code,label,label_ar,label_en,floor,description,description_ar,description_en) VALUES (?,?,?,?,?,?,?,?)")
+            .bind(String(body.code).trim(),String(body.label_ar).trim(),String(body.label_ar).trim(),String(body.label_en).trim(),body.floor||"",body.description_ar||"",body.description_ar||"",body.description_en||"").run();
           return json({ok:true,id:result.meta.last_row_id},201);
         }
         const qrId=Number(route[2]);
         if(!Number.isInteger(qrId)||qrId<1)return json({error:"معرّف نقطة QR غير صالح."},400);
         if(request.method==="PUT"){
-          const body=await request.json(), allowed=["code","label_ar","label_en","floor","description_ar","description_en"].filter(k=>body[k]!==undefined);
+          const body=await request.json(), allowed=["code","label","label_ar","label_en","floor","description","description_ar","description_en"].filter(k=>body[k]!==undefined);
           if(!allowed.length)return json({error:"لا توجد حقول للتحديث."},400);
           if(body.code!==undefined&&!body.code || body.label_ar!==undefined&&!body.label_ar || body.label_en!==undefined&&!body.label_en)return json({error:"رمز QR والاسمان العربي والإنجليزي لا يمكن أن تكون فارغة."},400);
           const result=await env.DB.prepare("UPDATE qr_locations SET "+allowed.map(k=>k+"=?").join(",")+" WHERE id=?")
