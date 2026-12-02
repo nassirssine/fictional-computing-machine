@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مساعد المستشفى الذكي | مستشفى الحياة الوطني</title>
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#172b36;background:#f3f7f8}*{box-sizing:border-box}
+body{margin:0}.top{background:linear-gradient(125deg,#073b46,#087b78);color:white;padding:34px 22px 54px}
+.wrap{max-width:900px;margin:auto}.tag{opacity:.8;font-size:13px}.top h1{font-size:clamp(25px,5vw,40px);margin:15px 0 8px}.top p{line-height:1.8;max-width:650px}
+main{max-width:900px;margin:-25px auto 40px;padding:0 16px}.panel{background:white;border-radius:18px;padding:22px;box-shadow:0 10px 35px #173b4612}
+.notice{font-size:13px;color:#647781;line-height:1.8}.quick{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+button{border:0;border-radius:12px;background:#e6f3f1;color:#075c58;padding:11px 15px;cursor:pointer;font-weight:bold}
+#answer{background:#f5f8f8;border-radius:12px;padding:16px;min-height:70px;line-height:1.9;white-space:pre-wrap}
+input{width:100%;padding:14px;border:1px solid #d5e0e2;border-radius:12px;font:inherit;margin-top:12px}
+.row{display:flex;gap:8px}.row button{margin-top:12px;background:#087b78;color:white}
+footer{text-align:center;color:#71838a;font-size:12px;padding:25px}
+</style></head>
+<body>
+<header class="top"><div class="wrap"><div class="tag">مستشفى الحياة الوطني — محايل عسير</div><h1>مرحبًا بك، كيف نساعدك؟</h1><p>مساعدك الافتراضي للوصول إلى معلومات الأقسام والعيادات والأطباء داخل المستشفى.</p></div></header>
+<main><section class="panel">
+<div class="notice">أنا مساعد افتراضي يعمل بالذكاء الاصطناعي، ولست ممرضة بشرية. في الحالات الطارئة يرجى التوجه مباشرة إلى قسم الطوارئ أو طلب مساعدة موظفي المستشفى.</div>
+<div class="quick"><button onclick="ask('أين تقع العيادات؟')">العيادات</button><button onclick="ask('أريد معرفة الأقسام')">الأقسام</button><button onclick="ask('أريد البحث عن طبيب')">الأطباء</button></div>
+<div id="answer">اختر أحد الخيارات أو اكتب سؤالك.</div>
+<div class="row"><input id="question" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter')send()"><button onclick="send()">إرسال</button></div>
+</section></main><footer>معلومات المواقع والجداول تخضع لاعتماد إدارة المستشفى.</footer>
+<script>
+function ask(q){document.getElementById('question').value=q;send()}
+async function send(){
+ const q=document.getElementById('question').value.trim();if(!q)return;
+ const out=document.getElementById('answer');out.textContent='جارٍ البحث في دليل المستشفى...';
+ try{
+  const [d,c,doc]=await Promise.all(['/api/departments','/api/clinics','/api/doctors'].map(x=>fetch(x).then(r=>r.ok?r.json():[])));
+  const s=q.toLowerCase();let matches=[];
+  if(/طبيب|دكتور|doctor/.test(s)) matches=doc.map(x=>x.name+' — '+(x.specialty||'')+' — '+(x.clinic_name||''));
+  else if(/عياد|clinic/.test(s)) matches=c.map(x=>x.name+' — '+(x.department_name||'')+' — غرفة '+(x.room_number||'غير محددة'));
+  else matches=d.map(x=>x.name+(x.description?' — '+x.description:''));
+  out.textContent=matches.length?matches.join('\n'):'لم تُضف بيانات الدليل بعد. يرجى مراجعة موظفي الاستقبال للحصول على المعلومة المؤكدة.';
+ }catch(e){out.textContent='الدليل غير متصل حاليًا. يرجى مراجعة موظفي الاستقبال.'}
+}
+</script></body></html>
