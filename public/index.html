@@ -1,40 +1,26 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مساعد المستشفى الذكي | مستشفى الحياة الوطني</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مساعد المستشفى الذكي | مستشفى الحياة الوطني</title>
 <style>
-:root{font-family:Tahoma,Arial,sans-serif;color:#172b36;background:#f3f7f8}*{box-sizing:border-box}
-body{margin:0}.top{background:linear-gradient(125deg,#073b46,#087b78);color:white;padding:34px 22px 54px}
-.wrap{max-width:900px;margin:auto}.tag{opacity:.8;font-size:13px}.top h1{font-size:clamp(25px,5vw,40px);margin:15px 0 8px}.top p{line-height:1.8;max-width:650px}
-main{max-width:900px;margin:-25px auto 40px;padding:0 16px}.panel{background:white;border-radius:18px;padding:22px;box-shadow:0 10px 35px #173b4612}
-.notice{font-size:13px;color:#647781;line-height:1.8}.quick{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
-button{border:0;border-radius:12px;background:#e6f3f1;color:#075c58;padding:11px 15px;cursor:pointer;font-weight:bold}
-#answer{background:#f5f8f8;border-radius:12px;padding:16px;min-height:70px;line-height:1.9;white-space:pre-wrap}
-input{width:100%;padding:14px;border:1px solid #d5e0e2;border-radius:12px;font:inherit;margin-top:12px}
-.row{display:flex;gap:8px}.row button{margin-top:12px;background:#087b78;color:white}
-footer{text-align:center;color:#71838a;font-size:12px;padding:25px}
-</style></head>
-<body>
-<header class="top"><div class="wrap"><div class="tag">مستشفى الحياة الوطني — محايل عسير</div><h1>مرحبًا بك، كيف نساعدك؟</h1><p>مساعدك الافتراضي للوصول إلى معلومات الأقسام والعيادات والأطباء داخل المستشفى.</p></div></header>
-<main><section class="panel">
-<div class="notice">أنا مساعد افتراضي يعمل بالذكاء الاصطناعي، ولست ممرضة بشرية. في الحالات الطارئة يرجى التوجه مباشرة إلى قسم الطوارئ أو طلب مساعدة موظفي المستشفى.</div>
-<div class="quick"><button onclick="ask('أين تقع العيادات؟')">العيادات</button><button onclick="ask('أريد معرفة الأقسام')">الأقسام</button><button onclick="ask('أريد البحث عن طبيب')">الأطباء</button></div>
-<div id="answer">اختر أحد الخيارات أو اكتب سؤالك.</div>
-<div class="row"><input id="question" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter')send()"><button onclick="send()">إرسال</button></div>
-</section></main><footer>معلومات المواقع والجداول تخضع لاعتماد إدارة المستشفى.</footer>
+:root{font-family:Tahoma,Arial,sans-serif;color:#172b36;background:#f3f7f8}*{box-sizing:border-box}body{margin:0}.top{background:linear-gradient(125deg,#073b46,#087b78);color:white;padding:34px 22px 54px}.wrap{max-width:900px;margin:auto}.tag{opacity:.8;font-size:13px}.top h1{font-size:clamp(25px,5vw,40px);margin:15px 0 8px}.top p{line-height:1.8;max-width:650px}main{max-width:900px;margin:-25px auto 40px;padding:0 16px}.panel{background:white;border-radius:18px;padding:22px;box-shadow:0 10px 35px #173b4612}.notice{font-size:13px;color:#647781;line-height:1.8}.quick{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}button{border:0;border-radius:12px;background:#e6f3f1;color:#075c58;padding:11px 15px;cursor:pointer;font-weight:bold}#answer{background:#f5f8f8;border-radius:12px;padding:16px;min-height:70px;line-height:1.9}input{width:100%;padding:14px;border:1px solid #d5e0e2;border-radius:12px;font:inherit;margin-top:12px}.row{display:flex;gap:8px}.row button{margin-top:12px;background:#087b78;color:white}.doctor-card{display:grid;grid-template-columns:112px 1fr;gap:15px;background:white;border:1px solid #e1e9ea;border-radius:14px;padding:13px;margin:12px 0;align-items:start}.doctor-card img{width:112px;height:125px;object-fit:cover;border-radius:11px;background:#eaf0f1}.doctor-card h3{margin:2px 0 7px;color:#075c58}.doctor-card p{margin:5px 0;font-size:13px;line-height:1.7}.schedule{background:#f2f7f6;border-radius:9px;padding:9px;margin-top:8px;font-size:12px;line-height:1.8}.empty{padding:12px;color:#66777d}@media(max-width:520px){.doctor-card{grid-template-columns:82px 1fr}.doctor-card img{width:82px;height:100px}}
+</style></head><body>
+<header class="top"><div class="wrap"><div class="tag">مستشفى الحياة الوطني — محايل عسير</div><h1>مرحبًا بك، كيف نساعدك؟</h1><p>ابحث عن طبيب أو عيادة أو قسم داخل المستشفى.</p></div></header>
+<main><section class="panel"><div class="notice">أنا مساعد افتراضي يعمل بالذكاء الاصطناعي، ولست ممرضة بشرية. في الحالات الطارئة يرجى التوجه مباشرة إلى قسم الطوارئ أو طلب مساعدة موظفي المستشفى.</div>
+<div class="quick"><button onclick="showDoctors()">عرض الأطباء</button><button onclick="ask('أريد معرفة الأقسام')">الأقسام</button><button onclick="ask('أين تقع العيادات؟')">العيادات</button></div>
+<input id="question" placeholder="ابحث باسم الطبيب أو التخصص أو العيادة..." oninput="searchDoctors()" onkeydown="if(event.key==='Enter')searchDoctors()">
+<div id="answer"><div class="empty">اكتب اسم الطبيب أو التخصص لعرض بيانات الطبيب وأوقات دوامه.</div></div>
+</section></main><footer style="text-align:center;color:#71838a;font-size:12px;padding:25px">معلومات المواقع والجداول تخضع لاعتماد إدارة المستشفى.</footer>
 <script>
-function ask(q){document.getElementById('question').value=q;send()}
-async function send(){
- const q=document.getElementById('question').value.trim();if(!q)return;
- const out=document.getElementById('answer');out.textContent='جارٍ البحث في دليل المستشفى...';
- try{
-  const [d,c,doc]=await Promise.all(['/api/departments','/api/clinics','/api/doctors'].map(x=>fetch(x).then(r=>r.ok?r.json():[])));
-  const s=q.toLowerCase();let matches=[];
-  if(/طبيب|دكتور|doctor/.test(s)) matches=doc.map(x=>x.name+' — '+(x.specialty||'')+' — '+(x.clinic_name||''));
-  else if(/عياد|clinic/.test(s)) matches=c.map(x=>x.name+' — '+(x.department_name||'')+' — غرفة '+(x.room_number||'غير محددة'));
-  else matches=d.map(x=>x.name+(x.description?' — '+x.description:''));
-  out.textContent=matches.length?matches.join('\n'):'لم تُضف بيانات الدليل بعد. يرجى مراجعة موظفي الاستقبال للحصول على المعلومة المؤكدة.';
- }catch(e){out.textContent='الدليل غير متصل حاليًا. يرجى مراجعة موظفي الاستقبال.'}
-}
+let doctors=[],clinics=[],departments=[];
+const out= document.getElementById('answer');
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function parseSchedule(raw){try{return typeof raw==='string'?JSON.parse(raw||'{}'):(raw||{})}catch{return {}}}
+const dayNames={sunday:'الأحد',monday:'الإثنين',tuesday:'الثلاثاء',wednesday:'الأربعاء',thursday:'الخميس',friday:'الجمعة',saturday:'السبت'};
+function scheduleText(raw){const s=parseSchedule(raw);if(!Array.isArray(s.days)||!s.days.length)return 'لم تُسجل أوقات الدوام بعد.';return s.days.map(k=>{const t=s.overrides&&s.overrides[k];const from=t?t.from:s.from,to=t?t.to:s.to;return (dayNames[k]||k)+': '+(from&&to?from+' – '+to:'لم يحدد الوقت')}).join(' | ')}
+function card(d){const photo=d.image_url?'<img src="'+esc(d.image_url)+'" alt="صورة '+esc(d.name)+'" onerror="this.style.display=\'none\'">':'<div class="empty">لا توجد صورة</div>';return '<article class="doctor-card">'+photo+'<div><h3>'+esc(d.name)+'</h3><p><b>التخصص:</b> '+esc(d.specialty||'غير محدد')+'</p><p><b>العيادة:</b> '+esc(d.clinic_name||'غير محددة')+'</p><p><b>رقم الغرفة:</b> '+esc(d.room_number||'غير محدد')+'</p><div class="schedule"><b>أوقات الدوام:</b><br>'+esc(scheduleText(d.schedule))+'</div></div></article>'}
+function renderDoctors(list){out.innerHTML=list.length?list.map(card).join(''):'<div class="empty">لا توجد نتائج مطابقة. جرّب اسمًا أو تخصصًا آخر.</div>'}
+function searchDoctors(){const q=document.getElementById('question').value.trim().toLowerCase();if(!q){out.innerHTML='<div class="empty">اكتب اسم الطبيب أو التخصص لعرض النتائج.</div>';return}const matches=doctors.filter(d=>[d.name,d.specialty,d.clinic_name].some(v=>String(v||'').toLowerCase().includes(q)));renderDoctors(matches)}
+function showDoctors(){document.getElementById('question').value='';renderDoctors(doctors)}
+async function ask(q){document.getElementById('question').value=q;const s=q.toLowerCase();if(/طبيب|دكتور|doctor/.test(s)){showDoctors();return}if(/عياد|clinic/.test(s)){out.innerHTML=clinics.length?clinics.map(x=>'<p>'+esc(x.name)+' — '+esc(x.department_name||'')+' — غرفة '+esc(x.room_number||'غير محددة')+'</p>').join(''):'لا توجد بيانات عيادات مسجلة.';return}out.innerHTML=departments.length?departments.map(x=>'<p>'+esc(x.name)+' '+esc(x.description||'')+'</p>').join(''):'لا توجد بيانات أقسام مسجلة.'}
+async function init(){out.textContent='جارٍ تحميل دليل المستشفى...';try{const results=await Promise.all(['departments','clinics','doctors'].map(k=>fetch('/api/'+k).then(r=>{if(!r.ok)throw Error('API '+r.status);return r.json()})));[departments,clinics,doctors]=results;out.innerHTML='<div class="empty">اكتب اسم الطبيب أو التخصص لعرض بيانات الطبيب وأوقات دوامه.</div>'}catch(e){out.textContent='تعذر تحميل الدليل حاليًا. يرجى مراجعة موظفي الاستقبال.'}}
+init();
 </script></body></html>
