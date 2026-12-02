@@ -21,10 +21,40 @@ export default {
       }
       if (!env.DB) return json({error:"قاعدة البيانات غير مربوطة بعد."},503);
       const route = url.pathname.split("/").filter(Boolean);
-      if (route[1] === "qr" && request.method === "GET") {
-        const code=url.searchParams.get("code"); if(!code)return json({error:"رمز QR مطلوب."},400);
+      if (route[1] === "qr" && request.method === "GET" && url.searchParams.has("code")) {
+        const code=url.searchParams.get("code");
         const point=await env.DB.prepare("SELECT code,label,floor,description FROM qr_locations WHERE code=? AND is_active=1").bind(code).first();
         return point?json(point):json({error:"نقطة QR غير معروفة."},404);
+      }
+      if (route[1] === "qr") {
+        if(!env.ADMIN_TOKEN || request.headers.get("authorization") !== "Bearer " + env.ADMIN_TOKEN)
+          return json({error:"غير مصرح. تحقق من رمز الإدارة."},401);
+        if(request.method==="GET"){
+          const {results}=await env.DB.prepare("SELECT id,code,label,floor,description,is_active FROM qr_locations WHERE is_active=1 ORDER BY floor,label").all();
+          return json(results);
+        }
+        if(request.method==="POST"){
+          const body=await request.json();
+          if(!body.code || !body.label) return json({error:"رمز QR واسم الموقع مطلوبان."},400);
+          const result=await env.DB.prepare("INSERT INTO qr_locations (code,label,floor,description) VALUES (?,?,?,?)")
+            .bind(String(body.code).trim(),String(body.label).trim(),body.floor||"",body.description||"").run();
+          return json({ok:true,id:result.meta.last_row_id},201);
+        }
+        const qrId=Number(route[2]);
+        if(!Number.isInteger(qrId)||qrId<1)return json({error:"معرّف نقطة QR غير صالح."},400);
+        if(request.method==="PUT"){
+          const body=await request.json(), allowed=["code","label","floor","description"].filter(k=>body[k]!==undefined);
+          if(!allowed.length)return json({error:"لا توجد حقول للتحديث."},400);
+          if(body.code!==undefined&&!body.code || body.label!==undefined&&!body.label)return json({error:"رمز QR واسم الموقع لا يمكن أن يكونا فارغين."},400);
+          const result=await env.DB.prepare("UPDATE qr_locations SET "+allowed.map(k=>k+"=?").join(",")+" WHERE id=?")
+            .bind(...allowed.map(k=>body[k]),qrId).run();
+          return json({ok:true,changes:result.meta.changes});
+        }
+        if(request.method==="DELETE"){
+          const result=await env.DB.prepare("UPDATE qr_locations SET is_active=0 WHERE id=?").bind(qrId).run();
+          return json({ok:true,changes:result.meta.changes});
+        }
+        return json({error:"الطريقة غير مدعومة."},405);
       }
       const key=route[1], cfg=entities[key]; if(!cfg)return json({error:"المسار غير موجود."},404);
       const joins = {
