@@ -27,7 +27,16 @@ button{background:#32A5E6!important;color:#0A1E32!important}
 @media(max-width:600px){.rahma-card{grid-template-columns:1fr;text-align:center}.rahma-avatar{width:145px;height:155px;margin:auto}.rahma-actions{justify-content:center}}
 </style></head><body>
 <div class="brandbar"><div class="wrap"><img src="https://hayathealth.com/images/brand/logo.svg" alt="الحياة للرعاية الصحية"><span class="slogan">لحياة طيبة</span></div></div><header class="top"><div class="wrap"><div class="tag">الحياة للرعاية الصحية · مستشفى الحياة — محايل عسير</div><h1>مرحبًا بك، كيف نساعدك؟</h1><p>ابحث عن طبيب أو عيادة أو قسم داخل المستشفى.</p></div></header>
-<main><section class="panel"><div class="notice">أنا مساعد افتراضي يعمل بالذكاء الاصطناعي، ولست ممرضة بشرية. في الحالات الطارئة يرجى التوجه مباشرة إلى قسم الطوارئ أو طلب مساعدة موظفي المستشفى.</div>
+
+<div class="rahma-chat" style="max-width:900px;margin:14px auto 0;padding:0 16px">
+ <div class="panel">
+  <h3 style="margin:0 0 10px;color:#0A1E32">تحدث مع رحمة</h3>
+  <div id="rahmaChatLog" aria-live="polite" style="min-height:54px;max-height:310px;overflow:auto;background:#f4f8fc;border-radius:12px;padding:12px;line-height:1.9"><div class="empty">اسأل رحمة عن الأقسام أو العيادات أو الأطباء أو طريقة الوصول.</div></div>
+  <div class="row"><input id="rahmaChatInput" placeholder="اكتب سؤالك لرحمة..." onkeydown="if(event.key==='Enter')sendRahmaMessage()"><button type="button" onclick="sendRahmaMessage()">إرسال</button></div>
+  <div id="rahmaChatStatus" class="rahma-status">تستند إجابات رحمة إلى دليل المستشفى المسجل.</div>
+ </div>
+</div>
+\n<main><section class="panel"><div class="notice">أنا مساعد افتراضي يعمل بالذكاء الاصطناعي، ولست ممرضة بشرية. في الحالات الطارئة يرجى التوجه مباشرة إلى قسم الطوارئ أو طلب مساعدة موظفي المستشفى.</div>
 <div class="quick"><button onclick="showDepartments()">الأقسام</button><button onclick="ask(&quot;clinics&quot;)">العيادات</button></div>
 <input id="question" placeholder="ابحث باسم الطبيب أو التخصص أو العيادة..." oninput="searchDoctors()" onkeydown="if(event.key==='Enter')searchDoctors()">
 <div id="answer"><div class="empty">اكتب اسم الطبيب أو التخصص لعرض بيانات الطبيب وأوقات دوامه.</div></div>
@@ -36,6 +45,9 @@ button{background:#32A5E6!important;color:#0A1E32!important}
 </div><p class="notice" style="margin-bottom:0">للتأكد من الموقع الدقيق وساعات العمل، يرجى مراجعة <a href="https://hayathealth.com/" target="_blank" rel="noopener" style="color:#1688c8">الموقع الرسمي</a>.</p></section><footer style="text-align:center;color:#71838a;font-size:12px;padding:25px">الحياة للرعاية الصحية — لحياة طيبة · معلومات المواقع والجداول تخضع لاعتماد إدارة المستشفى.</footer>
 <script>
 let doctors=[],clinics=[],departments=[],shiftSettings=[],employees=[],currentDepartmentId=null;\n
+let rahmaChatHistory=[];
+async function sendRahmaMessage(){const input=document.getElementById('rahmaChatInput'),log=document.getElementById('rahmaChatLog'),status=document.getElementById('rahmaChatStatus');const message=input.value.trim();if(!message)return;input.value='';if(!rahmaChatHistory.length)log.innerHTML='';log.innerHTML+='<p><b>أنت:</b> '+esc(message)+'</p>';status.textContent='رحمة تفكر في إجابتك…';try{const r=await fetch('/api/rahma/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message})});const data=await r.json();if(!r.ok)throw Error(data.error||'تعذر الاتصال');const reply=String(data.reply||'');log.innerHTML+='<p><b>رحمة:</b> '+esc(reply)+'</p>';rahmaChatHistory.push({role:'user',content:message},{role:'assistant',content:reply});status.textContent='يمكنك متابعة طرح الأسئلة.';rahmaSpeak(reply);}catch(e){log.innerHTML+='<p style="color:#a33"><b>رحمة:</b> '+esc(e.message)+'</p>';status.textContent='تحقق من تفعيل خدمة المحادثة الذكية.';}log.scrollTop=log.scrollHeight;}
+\n
 function rahmaSpeak(text){const message=text||document.getElementById('rahmaGreeting').innerText;if(!('speechSynthesis' in window)){document.getElementById('rahmaStatus').textContent='المتصفح لا يدعم تشغيل الصوت.';return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang='ar-SA';u.rate=.94;u.pitch=1;u.onstart=()=>document.getElementById('rahmaStatus').textContent='رحمة تتحدث الآن…';u.onend=()=>document.getElementById('rahmaStatus').textContent='يمكنك طرح سؤالك على رحمة.';speechSynthesis.speak(u);}
 function rahmaListen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){document.getElementById('rahmaStatus').textContent='التعرف الصوتي غير متاح في هذا المتصفح. استخدم خانة كتابة السؤال.';return;}const rec=new SR();rec.lang='ar-SA';rec.interimResults=false;rec.maxAlternatives=1;rec.onstart=()=>document.getElementById('rahmaStatus').textContent='رحمة تستمع إليك…';rec.onerror=e=>document.getElementById('rahmaStatus').textContent='تعذر استخدام الميكروفون: '+e.error;rec.onresult=e=>{const q=e.results[0][0].transcript;document.getElementById('question').value=q;document.getElementById('rahmaStatus').textContent='سمعت: '+q;searchDoctors();};rec.onend=()=>{};try{rec.start();}catch(e){document.getElementById('rahmaStatus').textContent='تعذر بدء الاستماع. حاول مرة أخرى.';}}
 
