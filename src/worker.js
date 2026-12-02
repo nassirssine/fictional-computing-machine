@@ -21,6 +21,26 @@ export default {
       }
       if (!env.DB) return json({error:"قاعدة البيانات غير مربوطة بعد."},503);
       const route = url.pathname.split("/").filter(Boolean);
+      if (route[1] === "rahma" && route[2] === "chat" && request.method === "POST") {
+        if (!env.AI) return json({error:"خدمة المحادثة الذكية غير مفعّلة بعد. يلزم تفعيل Workers AI لهذا المشروع."},503);
+        const body = await request.json();
+        const question = String(body.message || "").trim().slice(0,1200);
+        if (!question) return json({error:"اكتب سؤالك أولًا."},400);
+        const [deps, clinics, doctors, shifts, employees] = await Promise.all([
+          env.DB.prepare("SELECT id,name_ar,name_en,floor,description_ar,description_en FROM departments WHERE is_active=1 ORDER BY name_ar LIMIT 100").all(),
+          env.DB.prepare("SELECT c.id,c.name_ar,c.name_en,c.clinic_number,c.route_description_ar,c.route_description_en,c.clinic_number_routes,d.name_ar AS department_name,d.floor FROM clinics c LEFT JOIN departments d ON d.id=c.department_id WHERE c.is_active=1 ORDER BY c.name_ar LIMIT 150").all(),
+          env.DB.prepare("SELECT x.id,x.doctor_clinic_number,x.specialty_ar,x.specialty_en,x.morning_employee_id,x.evening_employee_id,COALESCE(me.name_ar,x.morning_doctor_name_ar) AS morning_name_ar,COALESCE(me.name_en,x.morning_doctor_name_en) AS morning_name_en,COALESCE(ee.name_ar,x.evening_doctor_name_ar) AS evening_name_ar,COALESCE(ee.name_en,x.evening_doctor_name_en) AS evening_name_en,c.name_ar AS clinic_name,d.name_ar AS department_name,d.floor,c.clinic_number_routes,c.route_description_ar FROM doctors x LEFT JOIN clinics c ON c.id=x.clinic_id LEFT JOIN departments d ON d.id=c.department_id LEFT JOIN employees me ON me.id=x.morning_employee_id LEFT JOIN employees ee ON ee.id=x.evening_employee_id WHERE x.is_active=1 ORDER BY d.name_ar LIMIT 200").all(),
+          env.DB.prepare("SELECT shift_key,from_time,to_time,days,overrides FROM shift_settings ORDER BY shift_key").all(),
+          env.DB.prepare("SELECT id,name_ar,name_en,employee_number FROM employees WHERE is_active=1 ORDER BY id LIMIT 200").all()
+        ]);
+        const hospitalData = {departments:deps.results,clinics:clinics.results,doctors:doctors.results,shiftSettings:shifts.results,employees:employees.results};
+        const systemPrompt = "أنت رحمة، المساعدة الافتراضية لمجموعة الحياة للرعاية الصحية في مستشفى الحياة الوطني بمحايل عسير. أجيبي بلطف وباختصار وباللغة التي يستخدمها الزائر. اعتمدي حصريًا على بيانات المستشفى المرفقة عند ذكر أسماء الأقسام والعيادات والأطباء والطوابق وأرقام العيادات ومسارات الوصول والمناوبات. لا تخترعي معلومات أو أوقاتًا أو مواقع. إذا لم تتوفر المعلومة فقولي إنها غير مسجلة ووجهي الزائر إلى الاستقبال. لا تقدمي تشخيصًا أو علاجًا أو جرعات دوائية؛ في الطوارئ وجهيه فورًا إلى قسم الطوارئ أو موظفي المستشفى. أنت مساعدة افتراضية ولست ممرضة بشرية. لا تطلبي معلومات صحية شخصية أو بيانات تعريفية. بيانات الدليل الحالية بصيغة JSON: " + JSON.stringify(hospitalData);
+        const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+          messages:[{role:"system",content:systemPrompt},{role:"user",content:question}],
+          max_tokens:450,temperature:0.2
+        });
+        return json({ok:true,reply:result.response || result.result?.response || "عذرًا، لم أتمكن من صياغة إجابة الآن."});
+      }
       if (route[1] === "employees") {
         if (request.method === "GET") { const {results}=await env.DB.prepare("SELECT id,employee_number,name_ar,name_en,specialty_ar,specialty_en,image_url,is_active FROM employees WHERE is_active=1 ORDER BY id").all(); return json(results); }
         if(!env.ADMIN_TOKEN || request.headers.get("authorization") !== "Bearer "+env.ADMIN_TOKEN)return json({error:"غير مصرح. تحقق من رمز الإدارة."},401);
