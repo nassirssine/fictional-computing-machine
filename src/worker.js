@@ -60,7 +60,7 @@ export default {
       const joins = {
         departments:"SELECT id,name,description,image_url,is_active FROM departments WHERE is_active=1 ORDER BY name",
         clinics:"SELECT c.id,c.department_id,c.name,c.clinic_number,c.floor,c.route_description,c.route_image_url,c.is_active,d.name AS department_name FROM clinics c LEFT JOIN departments d ON d.id=c.department_id WHERE c.is_active=1 ORDER BY c.name",
-        doctors:"SELECT x.id,x.clinic_id,x.name,x.specialty,x.schedule,x.days_off,x.image_url,x.is_active,c.name AS clinic_name,c.clinic_number,c.floor,c.department_id,d.name AS department_name FROM doctors x LEFT JOIN clinics c ON c.id=x.clinic_id LEFT JOIN departments d ON d.id=c.department_id WHERE x.is_active=1 ORDER BY x.name"
+        doctors:"SELECT x.id,x.clinic_id,x.name,x.specialty,x.schedule,x.days_off,x.image_url,x.is_active,c.name AS clinic_name,c.clinic_number,c.floor,c.route_description,c.department_id,d.name AS department_name FROM doctors x LEFT JOIN clinics c ON c.id=x.clinic_id LEFT JOIN departments d ON d.id=c.department_id WHERE x.is_active=1 ORDER BY x.name"
       };
       if(request.method==="GET"){
         const {results}=await env.DB.prepare(joins[key]).all(); return json(results);
