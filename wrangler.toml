@@ -9,5 +9,5 @@ not_found_handling = "single-page-application"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "hospital-assistant"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_name = "hospital-assistant-db"
+database_id = "d3c6eb4d-6a94-4091-99d2-695432d0eb3b"
