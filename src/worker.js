@@ -14,6 +14,11 @@ export default {
     if (request.method === "OPTIONS") return new Response(null,{headers:corsHeaders()});
     try {
       if (url.pathname === "/api/health") return json({ok:true,service:"hospital-smart-assistant"});
+      if (url.pathname === "/api/admin/login" && request.method === "POST") {
+        if (!env.ADMIN_TOKEN || request.headers.get("authorization") !== "Bearer " + env.ADMIN_TOKEN)
+          return json({error:"رمز الإدارة غير صحيح."},401);
+        return json({ok:true});
+      }
       if (!env.DB) return json({error:"قاعدة البيانات غير مربوطة بعد."},503);
       const route = url.pathname.split("/").filter(Boolean);
       if (route[1] === "qr" && request.method === "GET") {
