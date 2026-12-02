@@ -28,6 +28,35 @@ button{background:#32A5E6!important;color:#0A1E32!important}
 </style></head><body>
 <div class="brandbar"><div class="wrap"><img src="https://hayathealth.com/images/brand/logo.svg" alt="الحياة للرعاية الصحية"><span class="slogan">لحياة طيبة</span></div></div><header class="top"><div class="wrap"><div class="tag">الحياة للرعاية الصحية · مستشفى الحياة — محايل عسير</div><h1>مرحبًا بك، كيف نساعدك؟</h1><p>ابحث عن طبيب أو عيادة أو قسم داخل المستشفى.</p></div></header>
 
+<section class="rahma-stage">
+ <div class="rahma-card">
+  <div class="rahma-avatar" role="img" aria-label="رحمة، الممرضة الافتراضية">
+   <svg viewBox="0 0 180 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs><linearGradient id="uniform" x2="0" y2="1"><stop stop-color="#8bc8ed"/><stop offset="1" stop-color="#398dbd"/></linearGradient></defs>
+    <path d="M25 200c3-43 23-66 65-66s62 23 65 66" fill="url(#uniform)"/>
+    <path d="M45 83c0-45 18-69 45-69s45 24 45 69c0 43-20 67-45 67S45 126 45 83Z" fill="#fff"/>
+    <path d="M56 82c0-31 13-49 34-49s34 18 34 49v24c-7 25-20 37-34 37s-27-12-34-37Z" fill="#f0c7a9"/>
+    <path d="M42 88C34 39 57 8 91 8s57 31 49 80c-9-12-14-29-16-46-19 16-44 22-72 20-1 10-4 19-10 26Z" fill="#fff"/>
+    <path d="M70 88q8-7 16 0M99 88q8-7 16 0" fill="none" stroke="#344b5b" stroke-width="3" stroke-linecap="round"/>
+    <path d="M84 112q8 8 16 0" fill="none" stroke="#b66f68" stroke-width="3" stroke-linecap="round"/>
+    <path d="M62 153q28 18 57 0l13 47H48Z" fill="url(#uniform)"/>
+    <path d="M83 156h16v22H83z" rx="3" fill="#fff"/>
+    <text x="91" y="171" text-anchor="middle" font-size="8" fill="#0A1E32">رحمة</text>
+   </svg>
+  </div>
+  <div class="rahma-copy">
+   <div class="role">الممرضة الافتراضية · الحياة للرعاية الصحية</div>
+   <h2>أنا رحمة، أهلًا وسهلًا بكم</h2>
+   <p id="rahmaGreeting">مرحبًا بكم في الحياة للرعاية الصحية. يسعدني مساعدتكم في الوصول إلى الأقسام والعيادات والتعرّف على الأطباء والخدمات. كيف يمكنني مساعدتكم اليوم؟</p>
+   <div class="rahma-actions">
+    <button type="button" onclick="rahmaSpeak()">استمعي إلى الترحيب</button>
+    <button type="button" class="secondary" onclick="rahmaListen()">تحدث معي 🎙</button>
+   </div>
+   <div id="rahmaStatus" class="rahma-status">يمكنك الكتابة أو استخدام الميكروفون للتحدث مع رحمة.</div>
+  </div>
+ </div>
+</section>
+
 <div class="rahma-chat" style="max-width:900px;margin:14px auto 0;padding:0 16px">
  <div class="panel">
   <h3 style="margin:0 0 10px;color:#0A1E32">تحدث مع رحمة</h3>
@@ -45,12 +74,13 @@ button{background:#32A5E6!important;color:#0A1E32!important}
 <div style="border:1px solid #e1eaf1;border-radius:12px;padding:13px;background:#fff"><strong style="color:#0A1E32">مستشفى الحياة — الرياض، الربوة</strong><p style="font-size:13px;color:#607586;margin:7px 0 0">الرياض، الطريق الدائري الشرقي</p></div><div style="border:1px solid #e1eaf1;border-radius:12px;padding:13px;background:#fff"><strong style="color:#0A1E32">مستشفى الحياة — خميس مشيط</strong><p style="font-size:13px;color:#607586;margin:7px 0 0">خميس مشيط، طريق الأمير سلطان</p></div><div style="border:1px solid #e1eaf1;border-radius:12px;padding:13px;background:#fff"><strong style="color:#0A1E32">مستشفى الحياة — جازان</strong><p style="font-size:13px;color:#607586;margin:7px 0 0">جازان، طريق الكورنيش</p></div><div style="border:1px solid #e1eaf1;border-radius:12px;padding:13px;background:#fff"><strong style="color:#0A1E32">مستشفى الحياة — القصيم، عنيزة</strong><p style="font-size:13px;color:#607586;margin:7px 0 0">عنيزة، طريق المدينة المنورة</p></div><div style="border:1px solid #e1eaf1;border-radius:12px;padding:13px;background:#fff"><strong style="color:#0A1E32">مستشفى الحياة — المدينة المنورة</strong><p style="font-size:13px;color:#607586;margin:7px 0 0">المدينة المنورة، طريق الهجرة</p></div><div style="border:1px solid #e1eaf1;border-radius:12px;padding:13px;background:#fff"><strong style="color:#0A1E32">مستشفى الحياة — أبها</strong><p style="font-size:13px;color:#607586;margin:7px 0 0">أبها، طريق الملك عبدالعزيز</p></div><div style="border:1px solid #e1eaf1;border-radius:12px;padding:13px;background:#fff"><strong style="color:#0A1E32">مستشفى الحياة — الرياض، غرناطة</strong><p style="font-size:13px;color:#607586;margin:7px 0 0">الرياض، حي غرناطة، طريق خالد بن الوليد</p></div><div style="border:1px solid #e1eaf1;border-radius:12px;padding:13px;background:#fff"><strong style="color:#0A1E32">مستشفى الحياة — محايل عسير</strong><p style="font-size:13px;color:#607586;margin:7px 0 0">محايل عسير، طريق الملك فيصل</p></div><div style="border:1px solid #e1eaf1;border-radius:12px;padding:13px;background:#fff"><strong style="color:#0A1E32">عيادات الحياة — صبيا</strong><p style="font-size:13px;color:#607586;margin:7px 0 0">صبيا، حي النزهة</p></div><div style="border:1px solid #e1eaf1;border-radius:12px;padding:13px;background:#fff"><strong style="color:#0A1E32">عيادات الحياة — الخرج</strong><p style="font-size:13px;color:#607586;margin:7px 0 0">الخرج، حي البرج</p></div>
 </div><p class="notice" style="margin-bottom:0">للتأكد من الموقع الدقيق وساعات العمل، يرجى مراجعة <a href="https://hayathealth.com/" target="_blank" rel="noopener" style="color:#1688c8">الموقع الرسمي</a>.</p></section><footer style="text-align:center;color:#71838a;font-size:12px;padding:25px">الحياة للرعاية الصحية — لحياة طيبة · معلومات المواقع والجداول تخضع لاعتماد إدارة المستشفى.</footer>
 <script>
-let doctors=[],clinics=[],departments=[],shiftSettings=[],employees=[],currentDepartmentId=null;\n
+let doctors=[],clinics=[],departments=[],shiftSettings=[],employees=[],currentDepartmentId=null;
 let rahmaChatHistory=[];
 async function sendRahmaMessage(){const input=document.getElementById('rahmaChatInput'),log=document.getElementById('rahmaChatLog'),status=document.getElementById('rahmaChatStatus');const message=input.value.trim();if(!message)return;input.value='';if(!rahmaChatHistory.length)log.innerHTML='';log.innerHTML+='<p><b>أنت:</b> '+esc(message)+'</p>';status.textContent='رحمة تفكر في إجابتك…';try{const r=await fetch('/api/rahma/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message})});const data=await r.json();if(!r.ok)throw Error(data.error||'تعذر الاتصال');const reply=String(data.reply||'');log.innerHTML+='<p><b>رحمة:</b> '+esc(reply)+'</p>';rahmaChatHistory.push({role:'user',content:message},{role:'assistant',content:reply});status.textContent='يمكنك متابعة طرح الأسئلة.';rahmaSpeak(reply);}catch(e){log.innerHTML+='<p style="color:#a33"><b>رحمة:</b> '+esc(e.message)+'</p>';status.textContent='تحقق من تفعيل خدمة المحادثة الذكية.';}log.scrollTop=log.scrollHeight;}
-\n
-function rahmaSpeak(text){const message=text||document.getElementById('rahmaGreeting').innerText;if(!('speechSynthesis' in window)){document.getElementById('rahmaStatus').textContent='المتصفح لا يدعم تشغيل الصوت.';return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang='ar-SA';u.rate=.94;u.pitch=1;u.onstart=()=>document.getElementById('rahmaStatus').textContent='رحمة تتحدث الآن…';u.onend=()=>document.getElementById('rahmaStatus').textContent='يمكنك طرح سؤالك على رحمة.';speechSynthesis.speak(u);}
-function rahmaListen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){document.getElementById('rahmaStatus').textContent='التعرف الصوتي غير متاح في هذا المتصفح. استخدم خانة كتابة السؤال.';return;}const rec=new SR();rec.lang='ar-SA';rec.interimResults=false;rec.maxAlternatives=1;rec.onstart=()=>document.getElementById('rahmaStatus').textContent='رحمة تستمع إليك…';rec.onerror=e=>document.getElementById('rahmaStatus').textContent='تعذر استخدام الميكروفون: '+e.error;rec.onresult=e=>{const q=e.results[0][0].transcript;document.getElementById('question').value=q;document.getElementById('rahmaStatus').textContent='سمعت: '+q;searchDoctors();};rec.onend=()=>{};try{rec.start();}catch(e){document.getElementById('rahmaStatus').textContent='تعذر بدء الاستماع. حاول مرة أخرى.';}}
+
+function rahmaStatus(text){const el=document.getElementById('rahmaStatus');if(el)el.textContent=text;}
+function rahmaSpeak(text){const greeting=document.getElementById('rahmaGreeting');const message=text||(greeting?greeting.innerText:'مرحبًا بكم في الحياة للرعاية الصحية. أنا رحمة، كيف يمكنني مساعدتكم؟');if(!('speechSynthesis' in window)){rahmaStatus('المتصفح لا يدعم تشغيل الصوت.');return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang='ar-SA';u.rate=.94;u.pitch=1;u.onstart=()=>rahmaStatus('رحمة تتحدث الآن…');u.onend=()=>rahmaStatus('يمكنك طرح سؤالك على رحمة.');speechSynthesis.speak(u);}
+function rahmaListen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){rahmaStatus('التعرف الصوتي غير متاح في هذا المتصفح. استخدم خانة كتابة السؤال.');return;}const rec=new SR();rec.lang='ar-SA';rec.interimResults=false;rec.maxAlternatives=1;rec.onstart=()=>rahmaStatus('رحمة تستمع إليك…');rec.onerror=e=>rahmaStatus('تعذر استخدام الميكروفون: '+e.error);rec.onresult=e=>{const q=e.results[0][0].transcript;const input=document.getElementById('rahmaChatInput');if(input){input.value=q;sendRahmaMessage();}rahmaStatus('سمعت: '+q);};try{rec.start();}catch(e){rahmaStatus('تعذر بدء الاستماع. حاول مرة أخرى.');}}
 
 const out= document.getElementById('answer');
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
