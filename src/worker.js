@@ -2,9 +2,9 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
 const entities = {
-  departments: { table:"departments", fields:["name","description","image_url"] },
-  clinics: { table:"clinics", fields:["department_id","name","clinic_number","floor","route_description","route_image_url"] },
-  doctors: { table:"doctors", fields:["clinic_id","name","specialty","schedule","days_off","image_url"] }
+  departments: { table:"departments", fields:["name_ar","name_en","floor","description_ar","description_en","image_url"] },
+  clinics: { table:"clinics", fields:["department_id","name_ar","name_en","clinic_number","route_description_ar","route_description_en","route_image_url"] },
+  doctors: { table:"doctors", fields:["clinic_id","name_ar","name_en","specialty_ar","specialty_en","schedule","days_off","image_url"] }
 };
 
 export default {
@@ -23,29 +23,29 @@ export default {
       const route = url.pathname.split("/").filter(Boolean);
       if (route[1] === "qr" && request.method === "GET" && url.searchParams.has("code")) {
         const code=url.searchParams.get("code");
-        const point=await env.DB.prepare("SELECT code,label,floor,description FROM qr_locations WHERE code=? AND is_active=1").bind(code).first();
+        const point=await env.DB.prepare("SELECT code,label_ar AS label,label_ar,label_en,floor,description_ar AS description,description_ar,description_en FROM qr_locations WHERE code=? AND is_active=1").bind(code).first();
         return point?json(point):json({error:"نقطة QR غير معروفة."},404);
       }
       if (route[1] === "qr") {
         if(!env.ADMIN_TOKEN || request.headers.get("authorization") !== "Bearer " + env.ADMIN_TOKEN)
           return json({error:"غير مصرح. تحقق من رمز الإدارة."},401);
         if(request.method==="GET"){
-          const {results}=await env.DB.prepare("SELECT id,code,label,floor,description,is_active FROM qr_locations WHERE is_active=1 ORDER BY floor,label").all();
+          const {results}=await env.DB.prepare("SELECT id,code,label_ar AS label,label_ar,label_en,floor,description_ar AS description,description_ar,description_en,is_active FROM qr_locations WHERE is_active=1 ORDER BY floor,label_ar").all();
           return json(results);
         }
         if(request.method==="POST"){
           const body=await request.json();
-          if(!body.code || !body.label) return json({error:"رمز QR واسم الموقع مطلوبان."},400);
-          const result=await env.DB.prepare("INSERT INTO qr_locations (code,label,floor,description) VALUES (?,?,?,?)")
-            .bind(String(body.code).trim(),String(body.label).trim(),body.floor||"",body.description||"").run();
+          if(!body.code || !body.label_ar || !body.label_en) return json({error:"رمز QR واسم الموقع بالعربية والإنجليزية مطلوبان."},400);
+          const result=await env.DB.prepare("INSERT INTO qr_locations (code,label_ar,label_en,floor,description_ar,description_en) VALUES (?,?,?,?,?,?)")
+            .bind(String(body.code).trim(),String(body.label_ar).trim(),String(body.label_en).trim(),body.floor||"",body.description_ar||"",body.description_en||"").run();
           return json({ok:true,id:result.meta.last_row_id},201);
         }
         const qrId=Number(route[2]);
         if(!Number.isInteger(qrId)||qrId<1)return json({error:"معرّف نقطة QR غير صالح."},400);
         if(request.method==="PUT"){
-          const body=await request.json(), allowed=["code","label","floor","description"].filter(k=>body[k]!==undefined);
+          const body=await request.json(), allowed=["code","label_ar","label_en","floor","description_ar","description_en"].filter(k=>body[k]!==undefined);
           if(!allowed.length)return json({error:"لا توجد حقول للتحديث."},400);
-          if(body.code!==undefined&&!body.code || body.label!==undefined&&!body.label)return json({error:"رمز QR واسم الموقع لا يمكن أن يكونا فارغين."},400);
+          if(body.code!==undefined&&!body.code || body.label_ar!==undefined&&!body.label_ar || body.label_en!==undefined&&!body.label_en)return json({error:"رمز QR والاسمان العربي والإنجليزي لا يمكن أن تكون فارغة."},400);
           const result=await env.DB.prepare("UPDATE qr_locations SET "+allowed.map(k=>k+"=?").join(",")+" WHERE id=?")
             .bind(...allowed.map(k=>body[k]),qrId).run();
           return json({ok:true,changes:result.meta.changes});
@@ -58,9 +58,9 @@ export default {
       }
       const key=route[1], cfg=entities[key]; if(!cfg)return json({error:"المسار غير موجود."},404);
       const joins = {
-        departments:"SELECT id,name,description,image_url,is_active FROM departments WHERE is_active=1 ORDER BY name",
-        clinics:"SELECT c.id,c.department_id,c.name,c.clinic_number,c.floor,c.route_description,c.route_image_url,c.is_active,d.name AS department_name FROM clinics c LEFT JOIN departments d ON d.id=c.department_id WHERE c.is_active=1 ORDER BY c.name",
-        doctors:"SELECT x.id,x.clinic_id,x.name,x.specialty,x.schedule,x.days_off,x.image_url,x.is_active,c.name AS clinic_name,c.clinic_number,c.floor,c.route_description,c.department_id,d.name AS department_name FROM doctors x LEFT JOIN clinics c ON c.id=x.clinic_id LEFT JOIN departments d ON d.id=c.department_id WHERE x.is_active=1 ORDER BY x.name"
+        departments:"SELECT id,name_ar AS name,name_ar,name_en,floor,description_ar AS description,description_ar,description_en,image_url,is_active FROM departments WHERE is_active=1 ORDER BY name_ar",
+        clinics:"SELECT c.id,c.department_id,c.name_ar AS name,c.name_ar,c.name_en,c.clinic_number,d.floor,c.route_description_ar AS route_description,c.route_description_ar,c.route_description_en,c.route_image_url,c.is_active,d.name_ar AS department_name,d.name_ar AS department_name_ar,d.name_en AS department_name_en FROM clinics c LEFT JOIN departments d ON d.id=c.department_id WHERE c.is_active=1 ORDER BY c.name_ar",
+        doctors:"SELECT x.id,x.clinic_id,x.name_ar AS name,x.name_ar,x.name_en,x.specialty_ar AS specialty,x.specialty_ar,x.specialty_en,x.schedule,x.days_off,x.image_url,x.is_active,c.name_ar AS clinic_name,c.name_ar AS clinic_name_ar,c.name_en AS clinic_name_en,c.clinic_number,d.floor,c.route_description_ar AS route_description,c.route_description_ar,c.route_description_en,c.department_id,d.name_ar AS department_name,d.name_ar AS department_name_ar,d.name_en AS department_name_en FROM doctors x LEFT JOIN clinics c ON c.id=x.clinic_id LEFT JOIN departments d ON d.id=c.department_id WHERE x.is_active=1 ORDER BY x.name_ar"
       };
       if(request.method==="GET"){
         const {results}=await env.DB.prepare(joins[key]).all(); return json(results);
@@ -69,7 +69,7 @@ export default {
         return json({error:"غير مصرح. تحقق من رمز الإدارة."},401);
       if(request.method==="POST"){
         const body=await request.json(), fields=cfg.fields.filter(f=>body[f]!==undefined);
-        if(!body.name || !fields.includes("name"))return json({error:"الاسم مطلوب."},400);
+        if((!body.name_ar || !body.name_en) || (!fields.includes("name_ar") || !fields.includes("name_en")))return json({error:"الاسم بالعربية والإنجليزية مطلوب."},400);
         const vals=fields.map(f=>body[f]);
         const result=await env.DB.prepare("INSERT INTO "+cfg.table+" ("+fields.join(",")+") VALUES ("+fields.map(()=>"?").join(",")+")").bind(...vals).run();
         return json({ok:true,id:result.meta.last_row_id},201);
