@@ -4,7 +4,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 const entities = {
   departments: { table:"departments", fields:["name","name_ar","name_en","floor","description_ar","description_en","image_url"] },
   clinics: { table:"clinics", fields:["department_id","name","name_ar","name_en","clinic_number","clinic_number_routes","route_description_ar","route_description_en","route_image_url"] },
-  doctors: { table:"doctors", fields:["clinic_id","doctor_clinic_number","name","name_ar","name_en","specialty_ar","specialty_en","schedule","days_off","shift_key","morning_doctor_name_ar","morning_doctor_name_en","evening_doctor_name_ar","evening_doctor_name_en","image_url"] }
+  doctors: { table:"doctors", fields:["clinic_id","doctor_clinic_number","name","name_ar","name_en","specialty_ar","specialty_en","schedule","days_off","shift_key","morning_employee_id","evening_employee_id","morning_doctor_name_ar","morning_doctor_name_en","evening_doctor_name_ar","evening_doctor_name_en","image_url"] }
 };
 
 export default {
@@ -21,6 +21,19 @@ export default {
       }
       if (!env.DB) return json({error:"قاعدة البيانات غير مربوطة بعد."},503);
       const route = url.pathname.split("/").filter(Boolean);
+      if (route[1] === "employees") {
+        if (request.method === "GET") { const {results}=await env.DB.prepare("SELECT id,employee_number,name_ar,name_en,specialty_ar,specialty_en,is_active FROM employees WHERE is_active=1 ORDER BY id").all(); return json(results); }
+        if(!env.ADMIN_TOKEN || request.headers.get("authorization") !== "Bearer "+env.ADMIN_TOKEN)return json({error:"غير مصرح. تحقق من رمز الإدارة."},401);
+        if (request.method === "POST") {
+          const body=await request.json(); if(!body.name_ar||!body.name_en||!body.specialty_ar||!body.specialty_en)return json({error:"أدخل الاسم والتخصص بالعربية والإنجليزية."},400);
+          const result=await env.DB.prepare("INSERT INTO employees (employee_number,name_ar,name_en,specialty_ar,specialty_en) VALUES ('PENDING',?,?,?,?)").bind(String(body.name_ar).trim(),String(body.name_en).trim(),String(body.specialty_ar).trim(),String(body.specialty_en).trim()).run();
+          const id=result.meta.last_row_id,employee_number="HNH"+String(id).padStart(4,"0"); await env.DB.prepare("UPDATE employees SET employee_number=? WHERE id=?").bind(employee_number,id).run(); return json({ok:true,id,employee_number},201);
+        }
+        const id=Number(route[2]); if(!Number.isInteger(id)||id<1)return json({error:"رقم الموظف غير صالح."},400);
+        if(request.method==="PUT"){const body=await request.json(),keys=["name_ar","name_en","specialty_ar","specialty_en"].filter(k=>body[k]!==undefined);if(!keys.length)return json({error:"لا توجد حقول للتحديث."},400);const result=await env.DB.prepare("UPDATE employees SET "+keys.map(k=>k+"=?").join(",")+" WHERE id=?").bind(...keys.map(k=>String(body[k]).trim()),id).run();return json({ok:true,changes:result.meta.changes});}
+        if(request.method==="DELETE"){const result=await env.DB.prepare("UPDATE employees SET is_active=0 WHERE id=?").bind(id).run();return json({ok:true,changes:result.meta.changes});}
+        return json({error:"الطريقة غير مدعومة."},405);
+      }
       if (route[1] === "shifts") {
         if(request.method==="GET"){const {results}=await env.DB.prepare("SELECT shift_key,from_time,to_time,days,overrides FROM shift_settings ORDER BY shift_key").all();return json(results);}
         if(!env.ADMIN_TOKEN || request.headers.get("authorization") !== "Bearer "+env.ADMIN_TOKEN)return json({error:"غير مصرح. تحقق من رمز الإدارة."},401);
@@ -66,7 +79,7 @@ export default {
       const joins = {
         departments:"SELECT id,name_ar AS name,name_ar,name_en,floor,description_ar AS description,description_ar,description_en,image_url,is_active FROM departments WHERE is_active=1 ORDER BY name_ar",
         clinics:"SELECT c.id,c.department_id,c.name_ar AS name,c.name_ar,c.name_en,c.clinic_number,c.clinic_number_routes,d.floor,c.route_description_ar AS route_description,c.route_description_ar,c.route_description_en,c.route_image_url,c.is_active,d.name_ar AS department_name,d.name_ar AS department_name_ar,d.name_en AS department_name_en FROM clinics c LEFT JOIN departments d ON d.id=c.department_id WHERE c.is_active=1 ORDER BY c.name_ar",
-        doctors:"SELECT x.id,x.clinic_id,x.doctor_clinic_number,x.name_ar AS name,x.name_ar,x.name_en,x.specialty_ar AS specialty,x.specialty_ar,x.specialty_en,x.schedule,x.days_off,x.shift_key,x.morning_doctor_name_ar,x.morning_doctor_name_en,x.evening_doctor_name_ar,x.evening_doctor_name_en,x.image_url,x.is_active,c.name_ar AS clinic_name,c.name_ar AS clinic_name_ar,c.name_en AS clinic_name_en,c.clinic_number,c.clinic_number_routes,d.floor,c.route_description_ar AS route_description,c.route_description_ar,c.route_description_en,c.department_id,d.name_ar AS department_name,d.name_ar AS department_name_ar,d.name_en AS department_name_en FROM doctors x LEFT JOIN clinics c ON c.id=x.clinic_id LEFT JOIN departments d ON d.id=c.department_id WHERE x.is_active=1 ORDER BY x.name_ar"
+        doctors:"SELECT x.id,x.clinic_id,x.doctor_clinic_number,x.name_ar AS name,x.name_ar,x.name_en,x.specialty_ar AS specialty,x.specialty_ar,x.specialty_en,x.schedule,x.days_off,x.shift_key,x.morning_employee_id,x.evening_employee_id,COALESCE(me.name_ar,x.morning_doctor_name_ar) AS morning_doctor_name_ar,COALESCE(me.name_en,x.morning_doctor_name_en) AS morning_doctor_name_en,COALESCE(ee.name_ar,x.evening_doctor_name_ar) AS evening_doctor_name_ar,COALESCE(ee.name_en,x.evening_doctor_name_en) AS evening_doctor_name_en,x.image_url,x.is_active,c.name_ar AS clinic_name,c.name_ar AS clinic_name_ar,c.name_en AS clinic_name_en,c.clinic_number,c.clinic_number_routes,d.floor,c.route_description_ar AS route_description,c.route_description_ar,c.route_description_en,c.department_id,d.name_ar AS department_name,d.name_ar AS department_name_ar,d.name_en AS department_name_en FROM doctors x LEFT JOIN clinics c ON c.id=x.clinic_id LEFT JOIN departments d ON d.id=c.department_id LEFT JOIN employees me ON me.id=x.morning_employee_id LEFT JOIN employees ee ON ee.id=x.evening_employee_id WHERE x.is_active=1 ORDER BY x.name_ar"
       };
       if(request.method==="GET"){
         const {results}=await env.DB.prepare(joins[key]).all(); return json(results);
