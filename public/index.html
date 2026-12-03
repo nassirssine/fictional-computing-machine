@@ -246,6 +246,18 @@ main{max-width:1100px!important}
 .rahma-visual img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center bottom!important}
 @media(max-width:760px){.rahma-visual{height:min(76vh,560px)!important;width:min(100%,440px)!important}.rahma-visual img{object-fit:contain!important;object-position:center bottom!important}}
 
+/* Final fix: show Rahma's PNG transparency over the actual page background */
+.rahma-visual{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+.rahma-visual img{
+  background:transparent!important;
+  mix-blend-mode:normal!important;
+}
+
 </style></head><body>
 <div class="brandbar"><div class="wrap"><img class="hayat-logo" src="/assets/logo.png" alt="الحياة للرعاية الصحية — Hayat Healthcare" referrerpolicy="no-referrer"><div class="brand-name"><b>الحياة للرعاية الصحية</b><span>Hayat Healthcare</span></div><span class="slogan">لحياة طيبة</span></div></div>
 <header class="welcome-shell">
