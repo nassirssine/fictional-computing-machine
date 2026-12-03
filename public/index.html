@@ -144,11 +144,47 @@ main{max-width:1100px!important}
  .rahma-nameplate{display:none!important}
 }
 
+
+/* Rahma portrait visibility and layering fix */
+@media (min-width:761px){
+ .welcome-shell{isolation:isolate}
+ .welcome-inner{position:relative;z-index:1}
+ .rahma-visual{
+  position:absolute!important;z-index:2!important;display:flex!important;
+  visibility:visible!important;opacity:1!important;
+  left:2%!important;bottom:0!important;width:49%!important;height:96%!important;
+  margin:0!important;overflow:visible!important;background:transparent!important;
+ }
+ .rahma-visual img{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;width:auto!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center bottom!important;
+ }
+ .welcome-content{z-index:4!important}
+}
+@media(max-width:760px){
+ .welcome-shell{isolation:isolate}
+ .welcome-inner{position:relative;z-index:1}
+ .rahma-visual{
+  position:relative!important;z-index:2!important;display:flex!important;
+  visibility:visible!important;opacity:1!important;
+  width:min(88vw,430px)!important;height:clamp(340px,58vh,520px)!important;
+  margin:0 auto!important;overflow:visible!important;background:transparent!important;
+ }
+ .rahma-visual img{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:auto!important;height:100%!important;max-width:100%!important;
+  max-height:100%!important;object-fit:contain!important;object-position:center bottom!important;
+ }
+ .welcome-content{z-index:4!important}
+}
+
 </style></head><body>
 <div class="brandbar"><div class="wrap"><img class="hayat-logo" src="/images/hayat-healthcare-logo.webp" alt="الحياة للرعاية الصحية — Hayat Healthcare"><div class="brand-name"><b>الحياة للرعاية الصحية</b><span>Hayat Healthcare</span></div><span class="slogan">لحياة طيبة</span></div></div>
 <header class="welcome-shell">
  <div class="welcome-inner">
-  <div class="rahma-visual"><img src="/images/rahma-approved.webp" alt="رحمة، المساعدة الافتراضية للحياة للرعاية الصحية" onerror="this.style.opacity='.15'"><div class="rahma-nameplate">رحمة <small>مساعدتكم الافتراضية</small></div></div>
+  <div class="rahma-visual"><img src="/images/rahma-approved.webp?v=2" alt="رحمة، المساعدة الافتراضية للحياة للرعاية الصحية"><div class="rahma-nameplate">رحمة <small>مساعدتكم الافتراضية</small></div></div>
   <div class="welcome-content">
    <div class="welcome-brand">HAYAT HEALTHCARE · MAHAYEL ASIR</div>
    <h1>مرحبًا بكم في الحياة للرعاية الصحية</h1>
