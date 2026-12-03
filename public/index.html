@@ -399,35 +399,40 @@ function rahmaPreferredVoice(){
  const lang=document.documentElement.lang==='en'?'en':'ar';
  const relevant=voices.filter(v=>String(v.lang||'').toLowerCase().startsWith(lang));
  if(!relevant.length)return null;
- if(lang==='en'){
-  const female=relevant.find(v=>/female|woman|zira|susan|samantha|aria|jenny/i.test(v.name||''));
-  return female||relevant.find(v=>/^en[-_]us/i.test(v.lang))||relevant[0];
- }
- const femaleNames=/female|woman|hoda|zeina|zaina|laila|layla|salma|amira|fatima|noura|noora|sara|sarah|mona|reem|rana|aya|hind|maryam|mariam|shahd|nada|afaf|maha|alia|alyah/i;
- const arabicFemale=relevant.filter(v=>femaleNames.test(v.name||''));
- arabicFemale.sort((a,b)=>{
-  const score=v=>(/^ar[-_]sa/i.test(v.lang)?4:0)+(v.localService===false?2:0);
-  return score(b)-score(a);
- });
- return arabicFemale[0]||relevant.find(v=>/^ar[-_]sa/i.test(v.lang))||relevant[0];
+ const femaleNames=/female|woman|hoda|zeina|zaina|laila|layla|salma|amira|fatima|noura|noora|sara|sarah|mona|reem|rana|aya|hind|maryam|mariam|shahd|nada|afaf|maha|alia|alyah|zira|samantha|aria|jenny/i;
+ const score=v=>(femaleNames.test(v.name||'')?100:0)+(/^ar[-_]sa/i.test(v.lang)?20:0)+(v.localService?5:0);
+ return relevant.slice().sort((a,b)=>score(b)-score(a))[0]||null;
 }
 if('speechSynthesis' in window){
  speechSynthesis.getVoices();
  speechSynthesis.addEventListener?.('voiceschanged',()=>speechSynthesis.getVoices());
 }
-function rahmaSpeak(text){
+async function rahmaSpeak(text){
  const greeting=document.getElementById('rahmaGreeting');
  const message=text||(greeting?greeting.innerText:'مرحبًا بكم في الحياة للرعاية الصحية. أنا رحمة، كيف يمكنني مساعدتكم؟');
- if(!('speechSynthesis' in window)){rahmaStatus('المتصفح لا يدعم تشغيل الصوت. يمكنك قراءة الإجابة على الشاشة.');if(rahmaVoiceSession){rahmaVoiceBusy=false;startRahmaListening();}return;}
+ if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){
+  rahmaStatus('تشغيل الصوت غير مدعوم في هذا المتصفح. يمكنك قراءة الإجابة أو استخدام متصفح آخر.');
+  if(rahmaVoiceSession){rahmaVoiceBusy=false;startRahmaListening();}
+  return;
+ }
  if(rahmaVoiceSession){rahmaVoiceBusy=true;stopRahmaRecognition();}
  speechSynthesis.cancel();
+ let voices=speechSynthesis.getVoices()||[];
+ if(!voices.length){
+  await new Promise(resolve=>{
+   let done=false;
+   const finish=()=>{if(done)return;done=true;speechSynthesis.removeEventListener?.('voiceschanged',finish);resolve();};
+   speechSynthesis.addEventListener?.('voiceschanged',finish,{once:true});
+   setTimeout(finish,1200);
+  });
+  voices=speechSynthesis.getVoices()||[];
+ }
  const u=new SpeechSynthesisUtterance(message);
  const lang=document.documentElement.lang==='en'?'en-US':'ar-SA';
  const voice=rahmaPreferredVoice();
  u.lang=lang;
  if(voice)u.voice=voice;
- // A calmer pace and slightly warmer pitch; voice identity comes from the selected installed voice.
- u.rate=0.89;u.pitch=1.08;u.volume=1;
+ u.rate=0.9;u.pitch=1.08;u.volume=1;
  u.onstart=()=>rahmaStatus('رحمة تتحدث الآن…');
  u.onend=()=>{if(rahmaVoiceSession){rahmaVoiceBusy=false;rahmaStatus('انتهت الإجابة. رحمة تستمع إليك…');startRahmaListening();}else rahmaStatus('يمكنك طرح سؤالك على رحمة.');};
  u.onerror=()=>{if(rahmaVoiceSession){rahmaVoiceBusy=false;startRahmaListening();}};
