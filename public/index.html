@@ -180,6 +180,39 @@ main{max-width:1100px!important}
  .welcome-content{z-index:4!important}
 }
 
+
+/* Final layout sizing fix: give the absolute portrait a real containing height */
+@media (min-width:761px){
+ .welcome-shell{position:relative!important;height:100svh!important;min-height:100svh!important;overflow:hidden!important}
+ .welcome-inner{
+  position:relative!important;display:block!important;
+  width:100%!important;max-width:none!important;
+  height:100%!important;min-height:100svh!important;
+  margin:0!important;padding:0!important;
+ }
+ .rahma-visual{
+  position:absolute!important;left:2%!important;bottom:0!important;top:auto!important;
+  width:49%!important;height:94%!important;max-height:94%!important;
+  display:flex!important;align-items:flex-end!important;justify-content:center!important;
+  overflow:visible!important;
+ }
+ .rahma-visual img{
+  display:block!important;width:auto!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center bottom!important;
+ }
+ .welcome-content{position:absolute!important;right:10%!important;top:23%!important;width:39%!important;z-index:4!important}
+ .brandbar{z-index:8!important}
+ .brandbar .wrap{width:100%!important;min-width:0!important}
+ .brandbar .hayat-logo{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:auto!important;max-width:390px!important;max-height:90px!important;object-fit:contain!important;flex:0 0 auto!important}
+}
+@media(max-width:760px){
+ .brandbar .hayat-logo{display:block!important;visibility:visible!important;opacity:1!important;width:min(78vw,260px)!important;height:auto!important;max-height:64px!important;object-fit:contain!important}
+ .welcome-inner{height:auto!important;min-height:0!important;display:flex!important;flex-direction:column!important}
+ .rahma-visual{position:relative!important;top:auto!important;left:auto!important;bottom:auto!important;width:min(88vw,430px)!important;height:clamp(340px,58vh,520px)!important;margin:0 auto!important}
+ .rahma-visual img{display:block!important;width:auto!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+}
+
 </style></head><body>
 <div class="brandbar"><div class="wrap"><img class="hayat-logo" src="https://raw.githubusercontent.com/nassirssine/fictional-computing-machine/main/public/images/hayat-healthcare-logo.webp" alt="الحياة للرعاية الصحية — Hayat Healthcare" referrerpolicy="no-referrer"><div class="brand-name"><b>الحياة للرعاية الصحية</b><span>Hayat Healthcare</span></div><span class="slogan">لحياة طيبة</span></div></div>
 <header class="welcome-shell">
