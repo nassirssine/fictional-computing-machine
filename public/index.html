@@ -123,6 +123,27 @@ main{max-width:1100px!important}
  .utility-rail{right:6px;top:auto;bottom:12px}
 }
 
+
+/* Photo-backed lobby + preserve Rahma portrait proportions */
+@media (min-width:761px){
+ .welcome-shell{
+  background-color:#e8e5df!important;
+  background-image:linear-gradient(90deg,rgba(255,255,255,.04) 0%,rgba(255,255,255,.12) 42%,rgba(255,255,255,.22) 100%),url("https://www.myracityhospital.com/_next/image?q=75&url=%2Fimages%2Fpremium-hospital-hero-backdrop.png&w=1200")!important;
+  background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;
+ }
+ .welcome-shell:before{display:none!important;content:none!important}
+ .rahma-visual{width:48%!important;height:94%!important;left:2%!important;bottom:0!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;overflow:visible!important;background:transparent!important}
+ .rahma-visual img{display:block!important;width:auto!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center bottom!important}
+ .rahma-nameplate{display:none!important}
+}
+@media(max-width:760px){
+ .welcome-shell{background-image:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,.16)),url("https://www.myracityhospital.com/_next/image?q=75&url=%2Fimages%2Fpremium-hospital-hero-backdrop.png&w=1200")!important;background-size:cover!important;background-position:center!important}
+ .welcome-shell:before{display:none!important;content:none!important}
+ .rahma-visual{height:clamp(300px,58vh,500px)!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;overflow:visible!important}
+ .rahma-visual img{width:auto!important;height:100%!important;max-width:100%!important;object-fit:contain!important;object-position:center bottom!important}
+ .rahma-nameplate{display:none!important}
+}
+
 </style></head><body>
 <div class="brandbar"><div class="wrap"><img class="hayat-logo" src="/images/hayat-healthcare-logo.webp" alt="الحياة للرعاية الصحية — Hayat Healthcare"><div class="brand-name"><b>الحياة للرعاية الصحية</b><span>Hayat Healthcare</span></div><span class="slogan">لحياة طيبة</span></div></div>
 <header class="welcome-shell">
