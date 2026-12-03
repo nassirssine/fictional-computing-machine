@@ -267,7 +267,7 @@ main{max-width:1100px!important}
    <div class="welcome-brand">HAYAT HEALTHCARE · MAHAYEL ASIR</div>
    <h1>مرحبًا بكم في الحياة للرعاية الصحية</h1>
    <div class="welcome-bubble"><h2>أهلًا وسهلًا بكم!</h2><p id="rahmaGreeting">أنا رحمة، مساعدتكم الافتراضية. يسعدني مساعدتكم في الوصول إلى الأقسام والعيادات والتعرّف على الأطباء والخدمات. كيف يمكنني مساعدتكم اليوم؟</p><div class="welcome-en">Welcome to Hayat Healthcare.<br>I'm Rahma, your virtual assistant.<br>How may I help you today?</div></div>
-   <div class="rahma-actions"><button type="button" onclick="rahmaSpeak()">🔊 تشغيل الترحيب</button><button type="button" class="secondary" onclick="rahmaListen()">🎙 التحدث بالصوت</button></div>
+   <div class="rahma-actions"><button type="button" onclick="rahmaSpeak()">🔊 تشغيل الترحيب</button><button type="button" class="secondary" id="rahmaStartButton" onclick="startRahmaConversation()">🎙 بدء المحادثة الصوتية</button><button type="button" id="rahmaEndButton" onclick="endRahmaConversation()" style="display:none">■ إنهاء المحادثة</button></div>
    <div id="rahmaStatus" class="rahma-status">يمكنك الكتابة أو استخدام الميكروفون للتحدث مع رحمة.</div>
   </div>
  </div>
@@ -281,7 +281,7 @@ main{max-width:1100px!important}
 </nav>
 <aside class="utility-rail">
  <button onclick="rahmaSpeak()">🔊<small>تشغيل الترحيب</small></button>
- <button onclick="rahmaListen()">🎙<small>التحدث بالصوت</small></button>
+ <button id="rahmaRailStart" onclick="startRahmaConversation()">🎙<small>بدء المحادثة</small></button><button id="rahmaRailEnd" onclick="endRahmaConversation()" style="display:none;background:#fdecec!important;color:#9b2424!important">■<small>إنهاء المحادثة</small></button>
  <label>🌐<small>اللغة</small><select aria-label="Language" onchange="setVisitorLanguage(this.value)"><option value="ar">العربية</option><option value="en">English</option></select></label>
  <button onclick="document.querySelector('.utility-rail').classList.toggle('rail-closed')">✕<small>إغلاق</small></button>
 </aside>
@@ -290,7 +290,7 @@ main{max-width:1100px!important}
   <h3 style="margin:0 0 10px;color:#0A1E32">تحدث مع رحمة</h3>
   <div id="rahmaChatLog" aria-live="polite" style="min-height:54px;max-height:310px;overflow:auto;background:#f4f8fc;border-radius:12px;padding:12px;line-height:1.9"><div class="empty">اسأل رحمة عن الأقسام أو العيادات أو الأطباء أو طريقة الوصول.</div></div>
   <div class="row"><input id="rahmaChatInput" placeholder="اكتب سؤالك لرحمة..." onkeydown="if(event.key==='Enter')sendRahmaMessage()"><button type="button" onclick="sendRahmaMessage()">إرسال</button></div>
-  <div id="rahmaChatStatus" class="rahma-status">تستند إجابات رحمة إلى دليل المستشفى المسجل.</div>
+  <div id="rahmaChatStatus" class="rahma-status">تستند إجابات رحمة إلى دليل المستشفى المسجل.</div><div class="rahma-actions" style="margin-top:10px"><button type="button" class="secondary" id="rahmaChatStart" onclick="startRahmaConversation()">🎙 بدء المحادثة الصوتية</button><button type="button" id="rahmaChatEnd" onclick="endRahmaConversation()" style="display:none">■ إنهاء المحادثة</button></div>
  </div>
 </div>
 
@@ -305,11 +305,109 @@ main{max-width:1100px!important}
 function setVisitorLanguage(lang){const title=document.querySelector('.welcome-content h1'),g=document.getElementById('rahmaGreeting'),bubble=document.querySelector('.welcome-bubble h2');if(lang==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr';title.textContent='Welcome to Hayat Healthcare';bubble.textContent='Welcome!';g.textContent="I'm Rahma, your virtual assistant. I'm happy to help you find departments, clinics, doctors and services. How may I help you today?";}else{document.documentElement.lang='ar';document.documentElement.dir='rtl';title.textContent='مرحبًا بكم في الحياة للرعاية الصحية';bubble.textContent='أهلًا وسهلًا بكم!';g.textContent='أنا رحمة، مساعدتكم الافتراضية. يسعدني مساعدتكم في الوصول إلى الأقسام والعيادات والتعرّف على الأطباء والخدمات. كيف يمكنني مساعدتكم اليوم؟';}}
 let doctors=[],clinics=[],departments=[],shiftSettings=[],employees=[],currentDepartmentId=null;
 let rahmaChatHistory=[];
-async function sendRahmaMessage(){const input=document.getElementById('rahmaChatInput'),log=document.getElementById('rahmaChatLog'),status=document.getElementById('rahmaChatStatus');const message=input.value.trim();if(!message)return;input.value='';if(!rahmaChatHistory.length)log.innerHTML='';log.innerHTML+='<p><b>أنت:</b> '+esc(message)+'</p>';status.textContent='رحمة تفكر في إجابتك…';try{const r=await fetch('/api/rahma/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message})});const data=await r.json();if(!r.ok)throw Error(data.error||'تعذر الاتصال');const reply=String(data.reply||'');log.innerHTML+='<p><b>رحمة:</b> '+esc(reply)+'</p>';rahmaChatHistory.push({role:'user',content:message},{role:'assistant',content:reply});status.textContent='يمكنك متابعة طرح الأسئلة.';rahmaSpeak(reply);}catch(e){log.innerHTML+='<p style="color:#a33"><b>رحمة:</b> '+esc(e.message)+'</p>';status.textContent='تحقق من تفعيل خدمة المحادثة الذكية.';}log.scrollTop=log.scrollHeight;}
+let rahmaVoiceSession=false,rahmaVoiceBusy=false,rahmaRecognition=null,rahmaRecognitionStarting=false,rahmaRecognitionAllowed=true;
+function rahmaStatus(message){
+ const a=document.getElementById('rahmaStatus'),b=document.getElementById('rahmaChatStatus');
+ if(a)a.textContent=message;
+ if(b)b.textContent=message;
+}
+function updateRahmaVoiceButtons(){
+ const active=rahmaVoiceSession;
+ [['rahmaRailStart','rahmaRailEnd'],['rahmaStartButton','rahmaEndButton'],['rahmaChatStart','rahmaChatEnd']].forEach(ids=>{
+  const a=document.getElementById(ids[0]),b=document.getElementById(ids[1]);
+  if(a)a.style.display=active?'none':'';
+  if(b)b.style.display=active?'':'none';
+ });
+}
+function stopRahmaRecognition(){
+ if(rahmaRecognition){try{rahmaRecognition.onend=null;rahmaRecognition.stop();}catch(e){}rahmaRecognition=null;}
+ rahmaRecognitionStarting=false;
+}
+function endRahmaConversation(){
+ rahmaVoiceSession=false;rahmaVoiceBusy=false;rahmaRecognitionAllowed=false;
+ stopRahmaRecognition();
+ if('speechSynthesis' in window)speechSynthesis.cancel();
+ updateRahmaVoiceButtons();
+ rahmaStatus('انتهت المحادثة الصوتية. يمكنك بدء محادثة جديدة أو الكتابة في أي وقت.');
+}
+function startRahmaConversation(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){rahmaStatus('التعرف الصوتي غير مدعوم في هذا المتصفح. جرّب Chrome أو Edge، ويمكنك الكتابة لرحمة.');return;}
+ if(rahmaVoiceSession)return;
+ rahmaVoiceSession=true;rahmaVoiceBusy=false;rahmaRecognitionAllowed=true;
+ updateRahmaVoiceButtons();
+ rahmaStatus('تم بدء المحادثة. رحمة تستمع إليك الآن…');
+ startRahmaListening();
+}
+function startRahmaListening(){
+ if(!rahmaVoiceSession||rahmaVoiceBusy||rahmaRecognitionStarting||rahmaRecognition)return;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){rahmaStatus('التعرف الصوتي غير متاح. يمكنك متابعة الكتابة.');endRahmaConversation();return;}
+ const rec=new SR();rahmaRecognition=rec;rahmaRecognitionStarting=true;
+ rec.lang=(document.documentElement.lang==='en'?'en-US':'ar-SA');
+ rec.interimResults=false;rec.maxAlternatives=1;rec.continuous=false;
+ rec.onstart=()=>{rahmaRecognitionStarting=false;if(rahmaVoiceSession)rahmaStatus('رحمة تستمع إليك… تحدث الآن.');};
+ rec.onresult=e=>{
+  const q=String(e.results?.[0]?.[0]?.transcript||'').trim();
+  rahmaVoiceBusy=true;
+  try{rec.stop();}catch(e){}
+  if(q){const input=document.getElementById('rahmaChatInput');if(input)input.value=q;sendRahmaMessage(q);}
+  else{rahmaVoiceBusy=false;rahmaStatus('لم أتمكن من فهم العبارة. سأستمع مرة أخرى…');}
+ };
+ rec.onerror=e=>{
+  rahmaRecognitionAllowed=false;rahmaVoiceBusy=false;
+  const messages={ 'not-allowed':'لم تسمح للمتصفح باستخدام الميكروفون. فعّل الإذن من إعدادات الموقع ثم ابدأ المحادثة.','service-not-allowed':'خدمة التعرف الصوتي غير متاحة من المتصفح.','no-speech':'لم أسمع صوتًا. سأعيد الاستماع…','audio-capture':'لم يتم العثور على ميكروفون متاح.' };
+  rahmaStatus(messages[e.error]||('تعذر استخدام الميكروفون: '+e.error));
+  if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture')endRahmaConversation();
+ };
+ rec.onend=()=>{
+  if(rahmaRecognition===rec)rahmaRecognition=null;
+  rahmaRecognitionStarting=false;
+  if(rahmaVoiceSession&&!rahmaVoiceBusy&&rahmaRecognitionAllowed){
+   setTimeout(()=>startRahmaListening(),450);
+  }
+ };
+ try{rec.start();}catch(e){rahmaRecognition=null;rahmaRecognitionStarting=false;rahmaStatus('تعذر بدء الاستماع. تحقق من إذن الميكروفون وحاول مجددًا.');}
+}
+async function sendRahmaMessage(voiceText){
+ const input=document.getElementById('rahmaChatInput'),log=document.getElementById('rahmaChatLog'),status=document.getElementById('rahmaChatStatus');
+ const message=String(voiceText??(input?input.value:'')).trim();if(!message)return;
+ if(input)input.value='';
+ if(!rahmaChatHistory.length)log.innerHTML='';
+ log.innerHTML+='<p><b>أنت:</b> '+esc(message)+'</p>';
+ status.textContent='رحمة تفكر في إجابتك…';rahmaStatus('رحمة تفكر في إجابتك…');
+ try{
+  const r=await fetch('/api/rahma/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message,history:rahmaChatHistory.slice(-10)})});
+  const data=await r.json();if(!r.ok)throw Error(data.error||'تعذر الاتصال');
+  const reply=String(data.reply||'');
+  log.innerHTML+='<p><b>رحمة:</b> '+esc(reply)+'</p>';
+  rahmaChatHistory.push({role:'user',content:message},{role:'assistant',content:reply});
+  rahmaChatHistory=rahmaChatHistory.slice(-12);
+  status.textContent='يمكنك متابعة طرح الأسئلة.';log.scrollTop=log.scrollHeight;
+  if(rahmaVoiceSession)rahmaSpeak(reply);
+  else rahmaStatus('يمكنك متابعة طرح الأسئلة.');
+ }catch(e){
+  log.innerHTML+='<p style="color:#a33"><b>رحمة:</b> '+esc(e.message)+'</p>';
+  rahmaStatus('تعذر الحصول على الإجابة. يمكنك المحاولة مرة أخرى.');
+  if(rahmaVoiceSession){rahmaVoiceBusy=false;setTimeout(()=>startRahmaListening(),500);}
+ }
+ log.scrollTop=log.scrollHeight;
+}
+function rahmaSpeak(text){
+ const greeting=document.getElementById('rahmaGreeting');
+ const message=text||(greeting?greeting.innerText:'مرحبًا بكم في الحياة للرعاية الصحية. أنا رحمة، كيف يمكنني مساعدتكم؟');
+ if(!('speechSynthesis' in window)){rahmaStatus('المتصفح لا يدعم تشغيل الصوت. يمكنك قراءة الإجابة على الشاشة.');if(rahmaVoiceSession){rahmaVoiceBusy=false;startRahmaListening();}return;}
+ if(rahmaVoiceSession){rahmaVoiceBusy=true;stopRahmaRecognition();}
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(message);
+ u.lang=(document.documentElement.lang==='en'?'en-US':'ar-SA');u.rate=.94;u.pitch=1;
+ u.onstart=()=>rahmaStatus('رحمة تتحدث الآن…');
+ u.onend=()=>{if(rahmaVoiceSession){rahmaVoiceBusy=false;rahmaStatus('انتهت الإجابة. رحمة تستمع إليك…');startRahmaListening();}else rahmaStatus('يمكنك طرح سؤالك على رحمة.');};
+ u.onerror=()=>{if(rahmaVoiceSession){rahmaVoiceBusy=false;startRahmaListening();}};
+ speechSynthesis.speak(u);
+}
+function rahmaListen(){startRahmaConversation();}
 
-function rahmaStatus(text){const el=document.getElementById('rahmaStatus');if(el)el.textContent=text;}
-function rahmaSpeak(text){const greeting=document.getElementById('rahmaGreeting');const message=text||(greeting?greeting.innerText:'مرحبًا بكم في الحياة للرعاية الصحية. أنا رحمة، كيف يمكنني مساعدتكم؟');if(!('speechSynthesis' in window)){rahmaStatus('المتصفح لا يدعم تشغيل الصوت.');return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang='ar-SA';u.rate=.94;u.pitch=1;u.onstart=()=>rahmaStatus('رحمة تتحدث الآن…');u.onend=()=>rahmaStatus('يمكنك طرح سؤالك على رحمة.');speechSynthesis.speak(u);}
-function rahmaListen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){rahmaStatus('التعرف الصوتي غير متاح في هذا المتصفح. استخدم خانة كتابة السؤال.');return;}const rec=new SR();rec.lang='ar-SA';rec.interimResults=false;rec.maxAlternatives=1;rec.onstart=()=>rahmaStatus('رحمة تستمع إليك…');rec.onerror=e=>rahmaStatus('تعذر استخدام الميكروفون: '+e.error);rec.onresult=e=>{const q=e.results[0][0].transcript;const input=document.getElementById('rahmaChatInput');if(input){input.value=q;sendRahmaMessage();}rahmaStatus('سمعت: '+q);};try{rec.start();}catch(e){rahmaStatus('تعذر بدء الاستماع. حاول مرة أخرى.');}}
 
 const out= document.getElementById('answer');
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
