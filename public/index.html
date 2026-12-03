@@ -507,6 +507,7 @@ async function rahmaSpeak(text){
   return;
  }
  if(rahmaVoiceSession){rahmaVoiceBusy=true;stopRahmaRecognition();}
+ rahmaMouthSet(false);
  speechSynthesis.cancel();
  let voices=speechSynthesis.getVoices()||[];
  if(!voices.length){
@@ -524,9 +525,9 @@ async function rahmaSpeak(text){
  u.lang=lang;
  if(voice)u.voice=voice;
  u.rate=1.0;u.pitch=1.08;u.volume=1;
- u.onstart=()=>rahmaStatus('رحمة تتحدث الآن…');
- u.onend=()=>{if(rahmaVoiceSession){rahmaVoiceBusy=false;rahmaStatus('انتهت الإجابة. رحمة تستمع إليك…');startRahmaListening();}else rahmaStatus('يمكنك طرح سؤالك على رحمة.');};
- u.onerror=()=>{if(rahmaVoiceSession){rahmaVoiceBusy=false;startRahmaListening();}};
+ u.onstart=()=>{rahmaMouthSet(true);rahmaStatus('رحمة تتحدث الآن…');};
+ u.onend=()=>{rahmaMouthSet(false);if(rahmaVoiceSession){rahmaVoiceBusy=false;rahmaStatus('انتهت الإجابة. رحمة تستمع إليك…');startRahmaListening();}else rahmaStatus('يمكنك طرح سؤالك على رحمة.');};
+ u.onerror=()=>{rahmaMouthSet(false);if(rahmaVoiceSession){rahmaVoiceBusy=false;startRahmaListening();}};
  speechSynthesis.speak(u);
 }
 function rahmaListen(){startRahmaConversation();}
