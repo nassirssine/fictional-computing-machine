@@ -71,6 +71,58 @@ main{max-width:1100px!important}
 .journey-tagline{font-size:21px;font-weight:bold;color:#07577c;white-space:nowrap}
 .heart-line{font-size:26px;color:#0a9da7;margin-right:8px}
 @media(max-width:760px){.journey-banner{flex-direction:column;align-items:flex-start;border-radius:24px 24px 0 0;padding:20px}.journey-tagline{font-size:18px;white-space:normal}}
+
+/* Full-screen Rahma composition matching the approved reference */
+@media (min-width:761px){
+ html,body{min-height:100%;background:#e9e3d8!important}
+ .brandbar{position:absolute;z-index:6;top:3.2%;right:10%;width:34%;padding:0;background:transparent!important;border:0}
+ .brandbar .wrap{justify-content:flex-start}
+ .brandbar .hayat-logo{width:min(100%,390px);max-height:90px}
+ .brandbar .slogan{display:none}
+ .welcome-shell{position:relative;min-height:100svh;height:100svh;overflow:hidden;border:0;
+  background:
+   radial-gradient(ellipse at 83% 26%,rgba(255,255,255,.96) 0 17%,transparent 46%),
+   linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.62) 54%,rgba(255,255,255,.83)),
+   linear-gradient(180deg,#d7c8b2 0%,#f6f1e8 48%,#c7c3b9 100%)!important}
+ .welcome-shell:before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+   linear-gradient(90deg,transparent 0 9%,rgba(255,255,255,.5) 9.2% 9.8%,transparent 10% 28%,rgba(255,255,255,.38) 28.2% 29%,transparent 29.2% 54%,rgba(151,127,98,.16) 54.2% 61%,transparent 61.2%),
+   radial-gradient(ellipse at 12% 48%,rgba(68,115,61,.22) 0 5%,transparent 14%),
+   radial-gradient(ellipse at 96% 56%,rgba(64,119,65,.2) 0 5%,transparent 14%),
+   linear-gradient(180deg,transparent 70%,rgba(255,255,255,.35))}
+ .welcome-inner{position:relative;z-index:1;display:block;width:100%;max-width:none;height:100%;min-height:0;padding:0;margin:0}
+ .rahma-visual{position:absolute;left:3%;bottom:0;width:47%;height:91%;margin:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+ .rahma-visual img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+ .rahma-nameplate{left:43%;bottom:22%;background:#0b5796;border:2px solid #d9efff;box-shadow:0 4px 15px #123b5b40}
+ .welcome-content{position:absolute;z-index:3;right:10%;top:23%;width:39%;max-width:650px;padding:0;text-align:center}
+ .welcome-brand{display:none}
+ .welcome-content h1{font-size:clamp(25px,2.2vw,36px);margin:0 0 20px;color:#07518b}
+ .welcome-bubble{border:2px solid #1685bd;border-radius:36px;padding:26px 34px;background:rgba(255,255,255,.94);box-shadow:0 10px 35px #4d647322}
+ .welcome-bubble:after{right:auto;left:-15px;top:38%;border:0;border-left:2px solid #1685bd;border-bottom:2px solid #1685bd;transform:rotate(45deg);width:24px;height:24px}
+ .welcome-bubble h2{font-size:clamp(20px,1.7vw,29px);color:#07518b}
+ .welcome-bubble p{font-size:clamp(16px,1.3vw,21px);font-weight:600;color:#152331;line-height:1.8}
+ .welcome-en{font-size:clamp(14px,1.15vw,18px);font-weight:600;color:#07518b}
+ .rahma-actions{display:none}
+ .rahma-status{display:none}
+ .quick-nav{position:absolute;z-index:5;top:auto;bottom:10.4%;left:14%;width:68%;max-width:none;margin:0;padding:0;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+ .quick-nav button{min-height:90px;padding:8px 5px;border-radius:25px;background:rgba(255,255,255,.92)!important;border:1px solid #b9d7e8;font-size:15px;box-shadow:0 5px 14px #123b5b24}
+ .quick-nav button span{font-size:28px;color:#086ba8}
+ .utility-rail{right:1%;top:22%;bottom:auto;width:78px;max-width:78px;padding:9px 6px;border-radius:25px;background:rgba(255,255,255,.94)}
+ .utility-rail button,.utility-rail label{min-height:69px;background:transparent!important;font-size:23px}
+ .utility-rail small{font-size:11px;color:#07518b}
+ .utility-rail select{font-size:11px}
+ .rahma-chat{margin-top:26px!important}
+ .journey-banner{position:relative;margin-top:28px;border-radius:0;min-height:95px}
+}
+@media(max-width:760px){
+ .brandbar{padding:10px 14px}
+ .welcome-shell{background:linear-gradient(145deg,#f4eee4,#e4f3fa)!important}
+ .welcome-inner{min-height:0}
+ .rahma-visual{background:transparent}
+ .quick-nav{position:relative;top:auto;left:auto;bottom:auto}
+ .utility-rail{right:6px;top:auto;bottom:12px}
+}
+
 </style></head><body>
 <div class="brandbar"><div class="wrap"><img class="hayat-logo" src="/images/hayat-healthcare-logo.webp" alt="الحياة للرعاية الصحية — Hayat Healthcare"><div class="brand-name"><b>الحياة للرعاية الصحية</b><span>Hayat Healthcare</span></div><span class="slogan">لحياة طيبة</span></div></div>
 <header class="welcome-shell">
