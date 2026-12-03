@@ -28,6 +28,9 @@ export default {
         const body = await request.json();
         const question = String(body.message || "").trim().slice(0,1200);
         if (!question) return json({error:"اكتب سؤالك أولًا."},400);
+        const history = Array.isArray(body.history) ? body.history.slice(-10).filter(item =>
+          item && ["user","assistant"].includes(item.role) && typeof item.content === "string" && item.content.trim()
+        ).map(item => ({role:item.role,content:item.content.trim().slice(0,1200)})) : [];
         const [deps, clinics, doctors, shifts, employees] = await Promise.all([
           env.DB.prepare("SELECT id,name_ar,name_en,floor,description_ar,description_en FROM departments WHERE is_active=1 ORDER BY name_ar LIMIT 100").all(),
           env.DB.prepare("SELECT c.id,c.name_ar,c.name_en,c.clinic_number,c.route_description_ar,c.route_description_en,c.clinic_number_routes,d.name_ar AS department_name,d.floor FROM clinics c LEFT JOIN departments d ON d.id=c.department_id WHERE c.is_active=1 ORDER BY c.name_ar LIMIT 150").all(),
@@ -38,7 +41,7 @@ export default {
         const hospitalData = {departments:deps.results,clinics:clinics.results,doctors:doctors.results,shiftSettings:shifts.results,employees:employees.results};
         const systemPrompt = "أنت رحمة، المساعدة الافتراضية لمجموعة الحياة للرعاية الصحية في مستشفى الحياة الوطني بمحايل عسير. أجيبي بلطف وباختصار وباللغة التي يستخدمها الزائر. اعتمدي حصريًا على بيانات المستشفى المرفقة عند ذكر أسماء الأقسام والعيادات والأطباء والطوابق وأرقام العيادات ومسارات الوصول والمناوبات. لا تخترعي معلومات أو أوقاتًا أو مواقع. إذا لم تتوفر المعلومة فقولي إنها غير مسجلة ووجهي الزائر إلى الاستقبال. لا تقدمي تشخيصًا أو علاجًا أو جرعات دوائية؛ في الطوارئ وجهيه فورًا إلى قسم الطوارئ أو موظفي المستشفى. أنت مساعدة افتراضية ولست ممرضة بشرية. لا تطلبي معلومات صحية شخصية أو بيانات تعريفية. بيانات الدليل الحالية بصيغة JSON: " + JSON.stringify(hospitalData);
         const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
-          messages:[{role:"system",content:systemPrompt},{role:"user",content:question}],
+          messages:[{role:"system",content:systemPrompt},...history,{role:"user",content:question}],
           max_tokens:450,temperature:0.2
         });
         return json({ok:true,reply:result.response || result.result?.response || "عذرًا، لم أتمكن من صياغة إجابة الآن."});
