@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - ".github/workflows/build-nabra.yml"
+      - "public/rahma-voice-test.html"
   workflow_dispatch:
 
 permissions:
