@@ -178,7 +178,7 @@ var NabraTTS = class _NabraTTS {
       device: options.device ?? "auto",
       modelUrl: options.modelUrl && new URL(options.modelUrl, globalThis.location?.href).href,
       voiceUrl: options.voiceUrl && new URL(options.voiceUrl, globalThis.location?.href).href,
-      wasmPaths: options.wasmPaths && new URL(options.wasmPaths, globalThis.location?.href).href,
+      wasmPaths: options.wasmPaths && (typeof options.wasmPaths === "string" ? new URL(options.wasmPaths, globalThis.location?.href).href : { mjs: options.wasmPaths.mjs && new URL(options.wasmPaths.mjs, globalThis.location?.href).href, wasm: options.wasmPaths.wasm && new URL(options.wasmPaths.wasm, globalThis.location?.href).href }),
       numThreads: options.numThreads,
       cache: options.cache ?? true,
       normalize: options.normalize ?? false

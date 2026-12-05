@@ -16,6 +16,13 @@ database_id = "d3c6eb4d-6a94-4091-99d2-695432d0eb3b"
 [ai]
 binding = "AI"
 
+[[previews.d1_databases]]
+binding = "DB"
+database_id = "224d31be-13c6-4c9f-b929-88604f1c06b1"
+
+[previews.ai]
+binding = "AI"
+
 [observability]
 enabled = true
 
