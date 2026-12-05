@@ -37,8 +37,8 @@ export default {
           env.DB.prepare("SELECT x.id,x.doctor_clinic_number,x.specialty_ar,x.specialty_en,COALESCE(me.name_ar,x.morning_doctor_name_ar) AS morning_name_ar,COALESCE(me.name_en,x.morning_doctor_name_en) AS morning_name_en,COALESCE(ee.name_ar,x.evening_doctor_name_ar) AS evening_name_ar,COALESCE(ee.name_en,x.evening_doctor_name_en) AS evening_name_en,c.name_ar AS clinic_name,d.name_ar AS department_name,d.floor,c.clinic_number_routes,c.route_description_ar FROM doctors x LEFT JOIN clinics c ON c.id=x.clinic_id LEFT JOIN departments d ON d.id=c.department_id LEFT JOIN employees me ON me.id=x.morning_employee_id LEFT JOIN employees ee ON ee.id=x.evening_employee_id WHERE x.is_active=1 ORDER BY d.name_ar LIMIT 200").all(),
           env.DB.prepare("SELECT shift_key,from_time,to_time,days,overrides FROM shift_settings ORDER BY shift_key").all()
         ]);
-        const normalize = value => String(value || "").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^\\p{L}\\p{N}]+/gu," ").trim();
-        const terms = normalize(question).split(/\\s+/).filter(word => word.length > 1 && !["من","في","على","الى","عن","هل","ما","متى","كيف","اريد","ابي","لو","سمحت","وين","ايش"].includes(word));
+        const normalize = value => String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+        const terms = normalize(question).split(/\s+)/.filter(word => word.length > 1 && !["من","في","على","الى","عن","هل","ما","متى","كيف","اريد","ابي","لو","سمحت","وين","ايش"].includes(word));
         const rankRows = (rows, limit) => rows.map(row => {
           const haystack = normalize(Object.values(row).join(" "));
           return {row,score:terms.reduce((sum,term)=>sum+(haystack.includes(term)?1:0),0)};
