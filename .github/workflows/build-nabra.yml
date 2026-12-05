@@ -1,0 +1,51 @@
+name: Build and vendor Nabra TTS
+
+on:
+  push:
+    paths:
+      - ".github/workflows/build-nabra.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out hospital assistant
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: /tmp/nabra/package-lock.json
+      - name: Build pinned Nabra source
+        run: |
+          git clone https://github.com/Oddadmix/nabra-tts.git /tmp/nabra
+          cd /tmp/nabra
+          git checkout 16b5281ce61993df3526740990cf845a3f3036f4
+          npm ci
+          npm run build
+      - name: Copy browser bundle and WASM runtime
+        run: |
+          rm -rf public/vendor/nabra
+          mkdir -p public/vendor/nabra
+          cp -R /tmp/nabra/dist/. public/vendor/nabra/
+          cp /tmp/nabra/node_modules/onnxruntime-web/dist/*.wasm public/vendor/nabra/
+          cp /tmp/nabra/LICENSE public/vendor/nabra/LICENSE
+          cp /tmp/nabra/THIRD_PARTY_NOTICES.md public/vendor/nabra/THIRD_PARTY_NOTICES.md
+          test -f public/vendor/nabra/index.js
+          find public/vendor/nabra -maxdepth 1 -type f -printf '%f %s bytes\\n'
+      - name: Commit built assets
+        run: |
+          if git diff --quiet -- public/vendor/nabra; then
+            echo "No vendor changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/vendor/nabra
+          git commit -m "Build and vendor Nabra TTS for browser"
+          git push
