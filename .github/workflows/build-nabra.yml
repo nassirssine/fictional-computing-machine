@@ -26,6 +26,8 @@ jobs:
           cd /tmp/nabra
           git checkout 16b5281ce61993df3526740990cf845a3f3036f4
           npm ci
+          # Bundle onnxruntime-web into the browser ESM files; do not leave a bare import.
+          sed -i "s/external: \['react', 'onnxruntime-web'\]/external: ['react']/" tsup.config.ts
           npm run build
       - name: Copy browser bundle and WASM runtime
         run: |
