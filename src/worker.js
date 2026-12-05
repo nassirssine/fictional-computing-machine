@@ -58,9 +58,16 @@ export default {
         const systemPrompt = "أنت رحمة، المساعدة الافتراضية لمجموعة الحياة للرعاية الصحية في مستشفى الحياة الوطني بمحايل عسير. أجيبي بلطف وباختصار وباللغة التي يستخدمها الزائر. هذه مقتطفات مسترجعة من الدليل الحالي للمستشفى بناءً على كلمات السؤال. قد تكون القوائم فارغة إذا لم توجد مطابقة؛ عندها لا تستنتجي أسماء أو مواقع أو مواعيد من عندك، ووضحي أن المعلومة غير مسجلة ووجهي الزائر للاستقبال. لا تذكري إلا السجلات التي ترتبط بالسؤال بوضوح. اعتمدي حصريًا على البيانات المرفقة عند ذكر أسماء الأقسام والعيادات والأطباء والطوابق وأرقام العيادات ومسارات الوصول والمناوبات. لا تخترعي معلومات أو أوقاتًا أو مواقع. إذا لم تتوفر المعلومة فقولي إنها غير مسجلة ووجهي الزائر إلى الاستقبال. لا تقدمي تشخيصًا أو علاجًا أو جرعات دوائية؛ في الطوارئ وجهيه فورًا إلى قسم الطوارئ أو موظفي المستشفى. أنت مساعدة افتراضية ولست ممرضة بشرية. لا تطلبي معلومات صحية شخصية أو بيانات تعريفية. بيانات الدليل بصيغة JSON: " + JSON.stringify(hospitalData);
         const result = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
           messages:[{role:"system",content:systemPrompt},...history,{role:"user",content:question}],
-          max_tokens:450,temperature:0.2
+          max_tokens:450,temperature:0.2,
+          chat_template_kwargs:{enable_thinking:false}
         });
-        return json({ok:true,reply:result.response || result.result?.response || "عذرًا، لم أتمكن من صياغة إجابة الآن."});
+        const modelText = result.response || result.result?.response || result.choices?.[0]?.message?.content || result.result?.choices?.[0]?.message?.content;
+        const reply = typeof modelText === "string" ? modelText.trim() : Array.isArray(modelText) ? modelText.map(part=>typeof part==="string"?part:part?.text||"").join("").trim() : "";
+        if(!reply) {
+          console.error("Hospital assistant AI returned no text:",JSON.stringify({model:result.model,finish_reason:result.choices?.[0]?.finish_reason,hasChoices:Array.isArray(result.choices),usage:result.usage}));
+          return json({ok:true,reply:"عذرًا، لم أتمكن من صياغة إجابة الآن. حاولي مرة أخرى بعد قليل."});
+        }
+        return json({ok:true,reply});
       }
       if (route[1] === "employees") {
         if (request.method === "GET") { const {results}=await env.DB.prepare("SELECT id,employee_number,name_ar,name_en,specialty_ar,specialty_en,image_url,is_active FROM employees WHERE is_active=1 ORDER BY id").all(); return json(results); }
