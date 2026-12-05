@@ -37,7 +37,7 @@ jobs:
           echo "Verified: onnxruntime-web is not external."
           cat tsup.config.ts
           npm run build
-          if grep -R -n 'from "onnxruntime-web"' dist --include='*.js'; then
+          if grep -R -n 'from \"onnxruntime-web\"' dist --include='*.js'; then
             echo "Bare onnxruntime-web import remains in browser output; refusing to publish."
             exit 1
           fi
@@ -47,7 +47,7 @@ jobs:
           rm -rf public/vendor/nabra
           mkdir -p public/vendor/nabra
           cp -R /tmp/nabra/dist/. public/vendor/nabra/
-          find /tmp/nabra/node_modules/onnxruntime-web/dist -maxdepth 1 -type f -name '*.wasm' ! -name '*.asyncify.wasm' -exec cp {} public/vendor/nabra/ +
+          find /tmp/nabra/node_modules/onnxruntime-web/dist -maxdepth 1 -type f -name '*.wasm' ! -name '*.asyncify.wasm' -exec cp -t public/vendor/nabra/ {} +
           oversized=$(find public/vendor/nabra -maxdepth 1 -type f -size +25M -print -quit)
           if [ -n "$oversized" ]; then echo "Asset exceeds Cloudflare 25 MiB limit: $oversized"; exit 1; fi
           cp /tmp/nabra/LICENSE public/vendor/nabra/LICENSE
