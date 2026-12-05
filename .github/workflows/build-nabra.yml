@@ -38,12 +38,12 @@ jobs:
           find public/vendor/nabra -maxdepth 1 -type f -printf '%f %s bytes\\n'
       - name: Commit built assets
         run: |
-          if git diff --quiet -- public/vendor/nabra; then
+          git add public/vendor/nabra
+          if git diff --cached --quiet; then
             echo "No vendor changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/vendor/nabra
           git commit -m "Build and vendor Nabra TTS for browser"
           git push
