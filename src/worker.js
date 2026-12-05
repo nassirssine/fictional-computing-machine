@@ -31,11 +31,12 @@ export default {
         const history = Array.isArray(body.history) ? body.history.slice(-10).filter(item =>
           item && ["user","assistant"].includes(item.role) && typeof item.content === "string" && item.content.trim()
         ).map(item => ({role:item.role,content:item.content.trim().slice(0,1200)})) : [];
+        const needsSchedule = /دوام|مناوب|مناوبه|مواعيد|موعد|يفتح|يعمل|ساعات|وقت|متى/.test(String(question).toLowerCase());
         const [deps, clinics, doctors, shifts] = await Promise.all([
           env.DB.prepare("SELECT id,name_ar,name_en,floor,description_ar,description_en FROM departments WHERE is_active=1 ORDER BY name_ar LIMIT 100").all(),
           env.DB.prepare("SELECT c.id,c.name_ar,c.name_en,c.clinic_number,c.route_description_ar,c.route_description_en,c.clinic_number_routes,d.name_ar AS department_name,d.floor FROM clinics c LEFT JOIN departments d ON d.id=c.department_id WHERE c.is_active=1 ORDER BY c.name_ar LIMIT 150").all(),
           env.DB.prepare("SELECT x.id,x.doctor_clinic_number,x.specialty_ar,x.specialty_en,COALESCE(me.name_ar,x.morning_doctor_name_ar) AS morning_name_ar,COALESCE(me.name_en,x.morning_doctor_name_en) AS morning_name_en,COALESCE(ee.name_ar,x.evening_doctor_name_ar) AS evening_name_ar,COALESCE(ee.name_en,x.evening_doctor_name_en) AS evening_name_en,c.name_ar AS clinic_name,d.name_ar AS department_name,d.floor,c.clinic_number_routes,c.route_description_ar FROM doctors x LEFT JOIN clinics c ON c.id=x.clinic_id LEFT JOIN departments d ON d.id=c.department_id LEFT JOIN employees me ON me.id=x.morning_employee_id LEFT JOIN employees ee ON ee.id=x.evening_employee_id WHERE x.is_active=1 ORDER BY d.name_ar LIMIT 200").all(),
-          env.DB.prepare("SELECT shift_key,from_time,to_time,days,overrides FROM shift_settings ORDER BY shift_key").all()
+          needsSchedule ? env.DB.prepare("SELECT shift_key,from_time,to_time,days,overrides FROM shift_settings ORDER BY shift_key").all() : Promise.resolve({results:[]})
         ]);
         const normalize = value => String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^\p{L}\p{N}]+/gu," ").trim();
         const stopWords = new Set(["من","في","على","الى","عن","هل","ما","متى","كيف","اريد","ابي","لو","سمحت","وين","ايش"]);
@@ -48,7 +49,6 @@ export default {
           .sort((a,b)=>b.score-a.score)
           .slice(0,limit)
           .map(item=>item.row);
-        const needsSchedule = /دوام|مناوب|مناوبه|مواعيد|موعد|يفتح|يعمل|ساعات|وقت|متى/.test(normalize(question));
         const hospitalData = {
           departments:rankRows(deps.results,12),
           clinics:rankRows(clinics.results,18),
