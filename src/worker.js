@@ -156,7 +156,7 @@ export default {
         return json({ok:true,changes:result.meta.changes});
       }
       return json({error:"الطريقة غير مدعومة."},405);
-    }catch(error){return json({error:"حدث خطأ في الخادم.",detail:error.message},500);}
+    }catch(error){console.error("Hospital assistant API error:",url.pathname,error?.stack||error?.message||error);return json({error:"حدث خطأ في الخادم.",detail:error.message},500);}
   }
 };
 function corsHeaders(){return {"access-control-allow-origin":"*","access-control-allow-methods":"GET,POST,PUT,DELETE,OPTIONS","access-control-allow-headers":"content-type,authorization"};}
