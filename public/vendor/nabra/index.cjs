@@ -3,13 +3,14 @@
 
 
 
-var _chunkN6MC54L6cjs = require('./chunk-N6MC54L6.cjs');
+var _chunkKTXTVVARcjs = require('./chunk-KTXTVVAR.cjs');
 
 
 
 
 var _chunkQPICMBNJcjs = require('./chunk-QPICMBNJ.cjs');
 require('./chunk-H77ZGL5I.cjs');
+require('./chunk-OBGZSXTJ.cjs');
 
 
 
@@ -18,4 +19,4 @@ require('./chunk-H77ZGL5I.cjs');
 
 
 
-exports.NabraTTS = _chunkN6MC54L6cjs.NabraTTS; exports.clearCache = _chunkQPICMBNJcjs.clearCache; exports.encodeWav = _chunkN6MC54L6cjs.encodeWav; exports.isDiacritized = _chunkQPICMBNJcjs.isDiacritized; exports.normalizeText = _chunkQPICMBNJcjs.normalizeText; exports.playAudio = _chunkN6MC54L6cjs.playAudio; exports.toWavBlob = _chunkN6MC54L6cjs.toWavBlob;
+exports.NabraTTS = _chunkKTXTVVARcjs.NabraTTS; exports.clearCache = _chunkQPICMBNJcjs.clearCache; exports.encodeWav = _chunkKTXTVVARcjs.encodeWav; exports.isDiacritized = _chunkQPICMBNJcjs.isDiacritized; exports.normalizeText = _chunkQPICMBNJcjs.normalizeText; exports.playAudio = _chunkKTXTVVARcjs.playAudio; exports.toWavBlob = _chunkKTXTVVARcjs.toWavBlob;

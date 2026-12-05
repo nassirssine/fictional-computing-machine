@@ -1,11 +1,13 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireWildcard(obj) { if (obj && obj.__esModule) { return obj; } else { var newObj = {}; if (obj != null) { for (var key in obj) { if (Object.prototype.hasOwnProperty.call(obj, key)) { newObj[key] = obj[key]; } } } newObj.default = obj; return newObj; } } function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; } var _class; var _class2; var _class3;// src/vendor/espeak-ng-ar.mjs
+import "./chunk-3RG5ZIWI.js";
+
+// src/vendor/espeak-ng-ar.mjs
 async function createEspeak(moduleArg = {}) {
   var Module = moduleArg;
   var ENVIRONMENT_IS_WEB = !!globalThis.window;
   var ENVIRONMENT_IS_WORKER = !!globalThis.WorkerGlobalScope;
-  var ENVIRONMENT_IS_NODE = _optionalChain([globalThis, 'access', _2 => _2.process, 'optionalAccess', _3 => _3.versions, 'optionalAccess', _4 => _4.node]) && _optionalChain([globalThis, 'access', _5 => _5.process, 'optionalAccess', _6 => _6.type]) != "renderer";
+  var ENVIRONMENT_IS_NODE = globalThis.process?.versions?.node && globalThis.process?.type != "renderer";
   if (ENVIRONMENT_IS_NODE) {
-    const { createRequire } = await Promise.resolve().then(() => _interopRequireWildcard(require("module")));
+    const { createRequire } = await import("module");
     var require2 = createRequire(import.meta.url);
   }
   var programArgs = [];
@@ -42,7 +44,7 @@ async function createEspeak(moduleArg = {}) {
   } else if (ENVIRONMENT_IS_WEB || ENVIRONMENT_IS_WORKER) {
     try {
       scriptDirectory = new URL(".", _scriptName).href;
-    } catch (e2) {
+    } catch {
     }
     {
       if (ENVIRONMENT_IS_WORKER) {
@@ -79,7 +81,7 @@ async function createEspeak(moduleArg = {}) {
     return wasmMemory.buffer;
   }
   function updateMemoryViews() {
-    if (_optionalChain([HEAP8, 'optionalAccess', _7 => _7.buffer, 'optionalAccess', _8 => _8.resizable])) return;
+    if (HEAP8?.buffer?.resizable) return;
     var b = getMemoryBuffer();
     HEAP8 = new Int8Array(b);
     HEAP16 = new Int16Array(b);
@@ -112,7 +114,7 @@ async function createEspeak(moduleArg = {}) {
     callRuntimeCallbacks(onPostRuns);
   }
   function abort(what) {
-    _optionalChain([Module, 'access', _9 => _9["onAbort"], 'optionalCall', _10 => _10(what)]);
+    Module["onAbort"]?.(what);
     what = `Aborted(${what})`;
     err(what);
     ABORT = true;
@@ -176,8 +178,8 @@ async function createEspeak(moduleArg = {}) {
     return exports;
   }
   class ExitStatus {
-    __init() {this.name = "ExitStatus"}
-    constructor(status) {;ExitStatus.prototype.__init.call(this);
+    name = "ExitStatus";
+    constructor(status) {
       this.message = `Program terminated with exit(${status})`;
       this.status = status;
     }
@@ -424,7 +426,7 @@ async function createEspeak(moduleArg = {}) {
         if (bytesRead > 0) {
           result = buf.slice(0, bytesRead).toString("utf-8");
         }
-      } else if (_optionalChain([globalThis, 'access', _11 => _11.window, 'optionalAccess', _12 => _12.prompt])) {
+      } else if (globalThis.window?.prompt) {
         result = window.prompt("Input: ");
         if (result !== null) {
           result += "\n";
@@ -503,7 +505,7 @@ async function createEspeak(moduleArg = {}) {
       if (val != 0) tty.output.push(val);
     }
   }, fsync(tty) {
-    if (_optionalChain([tty, 'access', _13 => _13.output, 'optionalAccess', _14 => _14.length]) > 0) {
+    if (tty.output?.length > 0) {
       out(UTF8ArrayToString(tty.output));
       tty.output = [];
     }
@@ -521,7 +523,7 @@ async function createEspeak(moduleArg = {}) {
       if (val != 0) tty.output.push(val);
     }
   }, fsync(tty) {
-    if (_optionalChain([tty, 'access', _15 => _15.output, 'optionalAccess', _16 => _16.length]) > 0) {
+    if (tty.output?.length > 0) {
       err(UTF8ArrayToString(tty.output));
       tty.output = [];
     }
@@ -762,7 +764,7 @@ async function createEspeak(moduleArg = {}) {
   var dependenciesPromiseResolve = null;
   var removeRunDependency = (id) => {
     runDependencies--;
-    _optionalChain([Module, 'access', _17 => _17["monitorRunDependencies"], 'optionalCall', _18 => _18(runDependencies)]);
+    Module["monitorRunDependencies"]?.(runDependencies);
     if (!runDependencies) {
       dependenciesPromiseResolve();
     }
@@ -772,7 +774,7 @@ async function createEspeak(moduleArg = {}) {
       dependenciesPromise = new Promise((resolve) => dependenciesPromiseResolve = resolve);
     }
     runDependencies++;
-    _optionalChain([Module, 'access', _19 => _19["monitorRunDependencies"], 'optionalCall', _20 => _20(runDependencies)]);
+    Module["monitorRunDependencies"]?.(runDependencies);
   };
   var preloadPlugins = [];
   var FS_handledByPreloadPlugin = async (byteArray, fullname) => {
@@ -794,7 +796,7 @@ async function createEspeak(moduleArg = {}) {
         byteArray = await asyncLoad(url);
       }
       byteArray = await FS_handledByPreloadPlugin(byteArray, fullname);
-      _optionalChain([preFinish, 'optionalCall', _21 => _21()]);
+      preFinish?.();
       if (!dontCreateFile) {
         FS_createDataFile(parent, name, byteArray, canRead, canWrite, canOwn);
       }
@@ -805,13 +807,13 @@ async function createEspeak(moduleArg = {}) {
   var FS_createPreloadedFile = (parent, name, url, canRead, canWrite, onload, onerror, dontCreateFile, canOwn, preFinish) => {
     FS_preloadFile(parent, name, url, canRead, canWrite, dontCreateFile, canOwn, preFinish).then(onload).catch(onerror);
   };
-  var FS = { root: null, mounts: [], devices: {}, streams: [], nextInode: 1, nameTable: null, currentPath: "/", initialized: false, ignorePermissions: true, filesystems: null, syncFSRequests: 0, ErrnoError: (_class = class {
-    __init2() {this.name = "ErrnoError"}
-    constructor(errno) {;_class.prototype.__init2.call(this);
+  var FS = { root: null, mounts: [], devices: {}, streams: [], nextInode: 1, nameTable: null, currentPath: "/", initialized: false, ignorePermissions: true, filesystems: null, syncFSRequests: 0, ErrnoError: class {
+    name = "ErrnoError";
+    constructor(errno) {
       this.errno = errno;
     }
-  }, _class), FSStream: (_class2 = class {constructor() { _class2.prototype.__init3.call(this); }
-    __init3() {this.shared = {}}
+  }, FSStream: class {
+    shared = {};
     get object() {
       return this.node;
     }
@@ -839,13 +841,13 @@ async function createEspeak(moduleArg = {}) {
     set position(val) {
       this.shared.position = val;
     }
-  }, _class2), FSNode: (_class3 = class {
-    __init4() {this.node_ops = {}}
-    __init5() {this.stream_ops = {}}
-    __init6() {this.readMode = 292 | 73}
-    __init7() {this.writeMode = 146}
-    __init8() {this.mounted = null}
-    constructor(parent, name, mode, rdev) {;_class3.prototype.__init4.call(this);_class3.prototype.__init5.call(this);_class3.prototype.__init6.call(this);_class3.prototype.__init7.call(this);_class3.prototype.__init8.call(this);
+  }, FSNode: class {
+    node_ops = {};
+    stream_ops = {};
+    readMode = 292 | 73;
+    writeMode = 146;
+    mounted = null;
+    constructor(parent, name, mode, rdev) {
       if (!parent) {
         parent = this;
       }
@@ -894,7 +896,7 @@ async function createEspeak(moduleArg = {}) {
         excl[i].cb(flags);
       }
     }
-  }, _class3), lookupPath(path, opts = {}) {
+  }, lookupPath(path, opts = {}) {
     if (!path) {
       throw new FS.ErrnoError(44);
     }
@@ -929,7 +931,7 @@ async function createEspeak(moduleArg = {}) {
         try {
           current = FS.lookupNode(current, parts[i]);
         } catch (e) {
-          if (_optionalChain([e, 'optionalAccess', _22 => _22.errno]) === 44 && islast && opts.noent_okay) {
+          if (e?.errno === 44 && islast && opts.noent_okay) {
             return { path: current_path };
           }
           throw e;
@@ -1126,10 +1128,10 @@ async function createEspeak(moduleArg = {}) {
     FS.streams[fd] = null;
   }, dupStream(origStream, fd = -1) {
     var stream = FS.createStream(origStream, fd);
-    _optionalChain([stream, 'access', _23 => _23.stream_ops, 'optionalAccess', _24 => _24.dup, 'optionalCall', _25 => _25(stream)]);
+    stream.stream_ops?.dup?.(stream);
     return stream;
   }, doSetAttr(stream, node, attr) {
-    var setattr = _optionalChain([stream, 'optionalAccess', _26 => _26.stream_ops, 'access', _27 => _27.setattr]);
+    var setattr = stream?.stream_ops.setattr;
     var arg = setattr ? stream : node;
     setattr ??= node.node_ops.setattr;
     FS.checkOpExists(setattr, 63);
@@ -1144,7 +1146,7 @@ async function createEspeak(moduleArg = {}) {
   }, chrdev_stream_ops: { open(stream) {
     var device = FS.getDevice(stream.node.rdev);
     stream.stream_ops = device.stream_ops;
-    _optionalChain([stream, 'access', _28 => _28.stream_ops, 'access', _29 => _29.open, 'optionalCall', _30 => _30(stream)]);
+    stream.stream_ops.open?.(stream);
   }, llseek() {
     throw new FS.ErrnoError(70);
   } }, major: (dev) => dev >> 8, minor: (dev) => dev & 255, makedev: (ma, mi) => ma << 8 | mi, registerDevice(dev, ops) {
@@ -1591,7 +1593,7 @@ async function createEspeak(moduleArg = {}) {
       throw new FS.ErrnoError(8);
     }
     if (stream.getdents) stream.getdents = null;
-    _optionalChain([stream, 'access', _31 => _31.node, 'optionalAccess', _32 => _32.notifyListeners, 'call', _33 => _33(32)]);
+    stream.node?.notifyListeners(32);
     try {
       if (stream.stream_ops.close) {
         stream.stream_ops.close(stream);
@@ -1695,8 +1697,8 @@ async function createEspeak(moduleArg = {}) {
     }
     return stream.stream_ops.ioctl(stream, cmd, arg);
   }, readFile(path, opts = {}) {
-    opts.flags = _nullishCoalesce(opts.flags, () => ( 0));
-    opts.encoding = _nullishCoalesce(opts.encoding, () => ( "binary"));
+    opts.flags = opts.flags ?? 0;
+    opts.encoding = opts.encoding ?? "binary";
     if (opts.encoding !== "utf8" && opts.encoding !== "binary") {
       abort(`Invalid encoding type "${opts.encoding}"`);
     }
@@ -1711,7 +1713,7 @@ async function createEspeak(moduleArg = {}) {
     FS.close(stream);
     return buf;
   }, writeFile(path, data, opts = {}) {
-    opts.flags = _nullishCoalesce(opts.flags, () => ( 577));
+    opts.flags = opts.flags ?? 577;
     var stream = FS.open(path, opts.flags, opts.mode);
     data = FS_fileDataToTypedArray(data);
     FS.write(stream, data, 0, data.byteLength, void 0, opts.canOwn);
@@ -1882,7 +1884,7 @@ async function createEspeak(moduleArg = {}) {
     FS.registerDevice(dev, { open(stream) {
       stream.seekable = false;
     }, close(stream) {
-      if (_optionalChain([output, 'optionalAccess', _34 => _34.buffer, 'optionalAccess', _35 => _35.length])) {
+      if (output?.buffer?.length) {
         output(10);
       }
     }, read(stream, buffer, offset, length, pos) {
@@ -1931,9 +1933,9 @@ async function createEspeak(moduleArg = {}) {
       }
     }
   }, createLazyFile(parent, name, url, canRead, canWrite) {
-    class LazyUint8Array {constructor() { LazyUint8Array.prototype.__init9.call(this);LazyUint8Array.prototype.__init10.call(this); }
-      __init9() {this.lengthKnown = false}
-      __init10() {this.chunks = []}
+    class LazyUint8Array {
+      lengthKnown = false;
+      chunks = [];
       get(idx) {
         if (idx > this.length - 1 || idx < 0) {
           return void 0;
@@ -1971,7 +1973,7 @@ async function createEspeak(moduleArg = {}) {
           if (xhr2.response !== void 0) {
             return new Uint8Array(xhr2.response || []);
           }
-          return intArrayFromString(_nullishCoalesce(xhr2.responseText, () => ( "")), true);
+          return intArrayFromString(xhr2.responseText ?? "", true);
         };
         var lazyArray2 = this;
         lazyArray2.setDataGetter((chunkNum) => {
@@ -2203,7 +2205,7 @@ async function createEspeak(moduleArg = {}) {
           try {
             child = FS.lookupNode(stream.node, name);
           } catch (e) {
-            if (_optionalChain([e, 'optionalAccess', _36 => _36.errno]) === 28) {
+            if (e?.errno === 28) {
               continue;
             }
             throw e;
@@ -2437,7 +2439,7 @@ async function createEspeak(moduleArg = {}) {
   var getExecutableName = () => thisProgram;
   var getEnvStrings = () => {
     if (!getEnvStrings.strings) {
-      var lang = (_nullishCoalesce(_optionalChain([globalThis, 'access', _37 => _37.navigator, 'optionalAccess', _38 => _38.language]), () => ( "C"))).replace("-", "_") + ".UTF-8";
+      var lang = (globalThis.navigator?.language ?? "C").replace("-", "_") + ".UTF-8";
       var env = { USER: "web_user", LOGNAME: "web_user", PATH: "/", PWD: "/", HOME: "/home/web_user", LANG: lang, _: getExecutableName() };
       for (var x in ENV) {
         if (ENV[x] === void 0) delete env[x];
@@ -2477,7 +2479,7 @@ async function createEspeak(moduleArg = {}) {
   var _proc_exit = (code) => {
     EXITSTATUS = code;
     if (!keepRuntimeAlive()) {
-      _optionalChain([Module, 'access', _39 => _39["onExit"], 'optionalCall', _40 => _40(code)]);
+      Module["onExit"]?.(code);
       ABORT = true;
     }
     quit_(code, new ExitStatus(code));
@@ -2692,7 +2694,7 @@ async function createEspeak(moduleArg = {}) {
     }
     if (ABORT) return;
     initRuntime();
-    _optionalChain([Module, 'access', _41 => _41["onRuntimeInitialized"], 'optionalCall', _42 => _42()]);
+    Module["onRuntimeInitialized"]?.();
     postRun();
   }
   var wasmExports;
@@ -2702,6 +2704,6 @@ async function createEspeak(moduleArg = {}) {
   return Module;
 }
 var espeak_ng_ar_default = createEspeak;
-
-
-exports.default = espeak_ng_ar_default;
+export {
+  espeak_ng_ar_default as default
+};

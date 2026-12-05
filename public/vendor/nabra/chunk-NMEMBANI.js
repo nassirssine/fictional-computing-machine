@@ -1,7 +1,7 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireWildcard(obj) { if (obj && obj.__esModule) { return obj; } else { var newObj = {}; if (obj != null) { for (var key in obj) { if (Object.prototype.hasOwnProperty.call(obj, key)) { newObj[key] = obj[key]; } } } newObj.default = obj; return newObj; } } function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; } var _class;
-
-
-var _chunkH77ZGL5Icjs = require('./chunk-H77ZGL5I.cjs');
+import {
+  DEFAULT_REPO,
+  SAMPLE_RATE
+} from "./chunk-X5KXFIX3.js";
 
 // src/audio.ts
 function concat(chunks) {
@@ -58,7 +58,7 @@ async function playAudio(audio, sampleRate, ctx) {
 
 // src/tts.ts
 async function directBackend(config, opts) {
-  const { Engine } = await Promise.resolve().then(() => _interopRequireWildcard(require("./engine-J4FHRCY5.cjs")));
+  const { Engine } = await import("./engine-FYGT2AEB.js");
   const engine = await Engine.create(config, opts.onProgress);
   const diacritize = opts.diacritize && (async (t) => opts.diacritize(t));
   let lock = Promise.resolve();
@@ -81,7 +81,7 @@ async function directBackend(config, opts) {
   };
 }
 async function workerBackend(config, opts) {
-  const { default: code } = await Promise.resolve().then(() => _interopRequireWildcard(require("./worker-D72BNSGT.cjs")));
+  const { default: code } = await import("./worker-2SGHQARA.js");
   const url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
   const worker = new Worker(url, { type: "module", name: "nabra-tts" });
   const send = (msg) => worker.postMessage(msg);
@@ -91,16 +91,16 @@ async function workerBackend(config, opts) {
     worker.onerror = (e) => reject(new Error(`nabra-tts worker failed: ${e.message}`));
     worker.onmessage = async (e) => {
       const msg = e.data;
-      if (msg.type === "progress") _optionalChain([opts, 'access', _ => _.onProgress, 'optionalCall', _2 => _2(msg.progress)]);
+      if (msg.type === "progress") opts.onProgress?.(msg.progress);
       else if (msg.type === "ready") resolve(msg.device);
       else if (msg.type === "error" && msg.id === void 0) reject(new Error(msg.message));
       else if (msg.type === "diacritize") {
         try {
           send({ type: "diacritized", rid: msg.rid, text: await opts.diacritize(msg.text) });
         } catch (err) {
-          send({ type: "diacritized", rid: msg.rid, error: String(_nullishCoalesce(_optionalChain([err, 'optionalAccess', _3 => _3.message]), () => ( err))) });
+          send({ type: "diacritized", rid: msg.rid, error: String(err?.message ?? err) });
         }
-      } else if ("id" in msg && msg.id !== void 0) _optionalChain([listeners, 'access', _4 => _4.get, 'call', _5 => _5(msg.id), 'optionalCall', _6 => _6(msg)]);
+      } else if ("id" in msg && msg.id !== void 0) listeners.get(msg.id)?.(msg);
     };
   });
   send({ type: "load", config });
@@ -117,7 +117,7 @@ async function workerBackend(config, opts) {
     let wake = null;
     listeners.set(msg.id, (m) => {
       buffered.push(m);
-      _optionalChain([wake, 'optionalCall', _7 => _7()]);
+      wake?.();
     });
     send(msg);
     return (async function* () {
@@ -161,29 +161,29 @@ async function workerBackend(config, opts) {
     }
   };
 }
-var NabraTTS = (_class = class _NabraTTS {
-  constructor(backend) {;_class.prototype.__init.call(this);
+var NabraTTS = class _NabraTTS {
+  constructor(backend) {
     this.backend = backend;
   }
-  
+  backend;
   /** Output sample rate (Hz). */
-  static __initStatic() {this.SAMPLE_RATE = _chunkH77ZGL5Icjs.SAMPLE_RATE}
-  __init() {this.sampleRate = _chunkH77ZGL5Icjs.SAMPLE_RATE}
+  static SAMPLE_RATE = SAMPLE_RATE;
+  sampleRate = SAMPLE_RATE;
   /** Download (or read from cache) the model and get ready to synthesize. */
   static async load(options = {}) {
     const config = {
-      repo: _nullishCoalesce(options.repo, () => ( _chunkH77ZGL5Icjs.DEFAULT_REPO)),
-      revision: _nullishCoalesce(options.revision, () => ( "main")),
-      dtype: _nullishCoalesce(options.dtype, () => ( "fp32")),
-      device: _nullishCoalesce(options.device, () => ( "auto")),
-      modelUrl: options.modelUrl && new URL(options.modelUrl, _optionalChain([globalThis, 'access', _8 => _8.location, 'optionalAccess', _9 => _9.href])).href,
-      voiceUrl: options.voiceUrl && new URL(options.voiceUrl, _optionalChain([globalThis, 'access', _10 => _10.location, 'optionalAccess', _11 => _11.href])).href,
-      wasmPaths: options.wasmPaths && new URL(options.wasmPaths, _optionalChain([globalThis, 'access', _12 => _12.location, 'optionalAccess', _13 => _13.href])).href,
+      repo: options.repo ?? DEFAULT_REPO,
+      revision: options.revision ?? "main",
+      dtype: options.dtype ?? "fp32",
+      device: options.device ?? "auto",
+      modelUrl: options.modelUrl && new URL(options.modelUrl, globalThis.location?.href).href,
+      voiceUrl: options.voiceUrl && new URL(options.voiceUrl, globalThis.location?.href).href,
+      wasmPaths: options.wasmPaths && new URL(options.wasmPaths, globalThis.location?.href).href,
       numThreads: options.numThreads,
-      cache: _nullishCoalesce(options.cache, () => ( true)),
-      normalize: _nullishCoalesce(options.normalize, () => ( false))
+      cache: options.cache ?? true,
+      normalize: options.normalize ?? false
     };
-    const useWorker = _nullishCoalesce(options.worker, () => ( typeof Worker !== "undefined"));
+    const useWorker = options.worker ?? typeof Worker !== "undefined";
     const backend = useWorker ? await workerBackend(config, options) : await directBackend(config, options);
     return new _NabraTTS(backend);
   }
@@ -193,22 +193,22 @@ var NabraTTS = (_class = class _NabraTTS {
   }
   /** Synthesize chunk by chunk (sentences / lines) — start playing before the whole text is done. */
   async *stream(text, options = {}) {
-    for await (const c of this.backend.stream(text, _nullishCoalesce(options.speed, () => ( 1)))) {
-      yield { text: c.graphemes, phonemes: c.phonemes, audio: c.audio, sampleRate: _chunkH77ZGL5Icjs.SAMPLE_RATE };
+    for await (const c of this.backend.stream(text, options.speed ?? 1)) {
+      yield { text: c.graphemes, phonemes: c.phonemes, audio: c.audio, sampleRate: SAMPLE_RATE };
     }
   }
   /** Synthesize the whole text into one 24 kHz mono buffer. */
   async generate(text, options = {}) {
     const parts = [];
     for await (const c of this.stream(text, options)) parts.push(c.audio);
-    return { audio: concat(parts), sampleRate: _chunkH77ZGL5Icjs.SAMPLE_RATE };
+    return { audio: concat(parts), sampleRate: SAMPLE_RATE };
   }
   /** Synthesize and play through Web Audio, chunk by chunk. Resolves when playback ends. */
   async speak(text, options = {}) {
     let playing = Promise.resolve();
     for await (const c of this.stream(text, options)) {
       const prev = playing;
-      playing = prev.then(() => playAudio(c.audio, _chunkH77ZGL5Icjs.SAMPLE_RATE, options.audioContext));
+      playing = prev.then(() => playAudio(c.audio, SAMPLE_RATE, options.audioContext));
     }
     await playing;
   }
@@ -218,17 +218,17 @@ var NabraTTS = (_class = class _NabraTTS {
   }
   /** Encode audio as a WAV Blob. */
   toWav(audio) {
-    return toWavBlob(audio, _chunkH77ZGL5Icjs.SAMPLE_RATE);
+    return toWavBlob(audio, SAMPLE_RATE);
   }
   /** Release the model and stop the worker. */
   dispose() {
     return this.backend.dispose();
   }
-}, _class.__initStatic(), _class);
+};
 
-
-
-
-
-
-exports.encodeWav = encodeWav; exports.toWavBlob = toWavBlob; exports.playAudio = playAudio; exports.NabraTTS = NabraTTS;
+export {
+  encodeWav,
+  toWavBlob,
+  playAudio,
+  NabraTTS
+};
