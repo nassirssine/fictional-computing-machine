@@ -56,6 +56,22 @@ jobs:
           cp /tmp/nabra/LICENSE public/vendor/nabra/LICENSE
           cp /tmp/nabra/THIRD_PARTY_NOTICES.md public/vendor/nabra/THIRD_PARTY_NOTICES.md
           test -f public/vendor/nabra/index.js
+          # Preserve Nabra's object-form WASM paths when rebuilding the vendored browser bundle.
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const file = 'public/vendor/nabra/chunk-NMEMBANI.js';
+          const source = fs.readFileSync(file, 'utf8');
+          const before = 'wasmPaths: options.wasmPaths && new URL(options.wasmPaths, globalThis.location?.href).href,';
+          const after = 'wasmPaths: options.wasmPaths && (typeof options.wasmPaths === "string" ? new URL(options.wasmPaths, globalThis.location?.href).href : { mjs: options.wasmPaths.mjs && new URL(options.wasmPaths.mjs, globalThis.location?.href).href, wasm: options.wasmPaths.wasm && new URL(options.wasmPaths.wasm, globalThis.location?.href).href }),';
+          if (source.includes(after)) {
+            console.log('Nabra WASM object-path compatibility is already present.');
+          } else if (source.includes(before)) {
+            fs.writeFileSync(file, source.replace(before, after));
+            console.log('Patched Nabra WASM object-path compatibility.');
+          } else {
+            throw new Error('Expected Nabra wasmPaths expression was not found; refusing to commit an unpatched bundle.');
+          }
+          NODE
       - name: Commit built assets
         run: |
           git add public/vendor/nabra
