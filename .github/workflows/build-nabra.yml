@@ -19,8 +19,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: /tmp/nabra/package-lock.json
       - name: Build pinned Nabra source
         run: |
           git clone https://github.com/Oddadmix/nabra-tts.git /tmp/nabra
