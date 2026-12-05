@@ -27,7 +27,14 @@ jobs:
           git checkout 16b5281ce61993df3526740990cf845a3f3036f4
           npm ci
           # Bundle onnxruntime-web into the browser ESM files; do not leave a bare import.
-          sed -i "s/external: \['react', 'onnxruntime-web'\]/external: ['react']/" tsup.config.ts
+          sed -i "s/'onnxruntime-web'//g; s/\"onnxruntime-web\"//g" tsup.config.ts
+          if grep -q "onnxruntime-web" tsup.config.ts; then
+            echo "onnxruntime-web is still marked external; refusing to build."
+            cat tsup.config.ts
+            exit 1
+          fi
+          echo "Verified: onnxruntime-web is not external."
+          cat tsup.config.ts
           npm run build
       - name: Copy browser bundle and WASM runtime
         run: |
