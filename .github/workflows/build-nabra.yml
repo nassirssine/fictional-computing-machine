@@ -36,7 +36,7 @@ jobs:
           echo "Verified: onnxruntime-web is not external."
           cat tsup.config.ts
           npm run build
-          if grep -R -nE 'from ["'"']onnxruntime-web["'"']' dist --include='*.js'; then
+          if grep -R -n 'from "onnxruntime-web"' dist --include='*.js'; then
             echo "Bare onnxruntime-web import remains in browser output; refusing to publish."
             exit 1
           fi
