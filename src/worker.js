@@ -31,7 +31,9 @@ export default {
         const history = Array.isArray(body.history) ? body.history.slice(-10).filter(item =>
           item && ["user","assistant"].includes(item.role) && typeof item.content === "string" && item.content.trim()
         ).map(item => ({role:item.role,content:item.content.trim().slice(0,1200)})) : [];
-        const needsSchedule = /دوام|مناوب|مناوبه|مواعيد|موعد|يفتح|يعمل|ساعات|وقت|متى/.test(String(question).toLowerCase());
+        const conversationContext = history.slice(-6).map(item=>item.content).join(" ");
+        const retrievalQuestion = question + " " + conversationContext;
+        const needsSchedule = /دوام|مناوب|مناوبه|مواعيد|موعد|يفتح|يعمل|ساعات|وقت|متى|متاح|متاحة|حاليا|الان|الآن|طبيب|دكتور/.test(retrievalQuestion.toLowerCase());
         const [deps, clinics, doctors, shifts] = await Promise.all([
           env.DB.prepare("SELECT id,name_ar,name_en,floor,description_ar,description_en FROM departments WHERE is_active=1 ORDER BY name_ar LIMIT 100").all(),
           env.DB.prepare("SELECT c.id,c.name_ar,c.name_en,c.clinic_number,c.route_description_ar,c.route_description_en,c.clinic_number_routes,d.name_ar AS department_name,d.floor FROM clinics c LEFT JOIN departments d ON d.id=c.department_id WHERE c.is_active=1 ORDER BY c.name_ar LIMIT 150").all(),
@@ -40,7 +42,7 @@ export default {
         ]);
         const normalize = value => String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^\p{L}\p{N}]+/gu," ").trim();
         const stopWords = new Set(["من","في","على","الى","عن","هل","ما","متى","كيف","اريد","ابي","لو","سمحت","وين","ايش"]);
-        const terms = normalize(question).split(/\s+/).filter(word => word.length > 1 && !stopWords.has(word));
+        const terms = normalize(retrievalQuestion).split(/\s+/).filter(word => word.length > 1 && !stopWords.has(word));
         const rankRows = (rows, limit) => rows.map(row => {
           const haystack = normalize(Object.values(row).join(" "));
           const score = terms.reduce((sum,term)=>sum+(haystack.includes(term)?1:0),0);
@@ -49,13 +51,18 @@ export default {
           .sort((a,b)=>b.score-a.score)
           .slice(0,limit)
           .map(item=>item.row);
+        const now = new Date();
+        const currentDay = new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Riyadh",weekday:"long"}).format(now).toLowerCase();
+        const currentTime = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Riyadh",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(now);
         const hospitalData = {
           departments:rankRows(deps.results,12),
           clinics:rankRows(clinics.results,18),
           doctors:rankRows(doctors.results,18),
-          shiftSettings:needsSchedule?shifts.results:[]
+          shiftSettings:needsSchedule?shifts.results:[],
+          currentLocalDay:needsSchedule?currentDay:undefined,
+          currentLocalTime:needsSchedule?currentTime:undefined
         };
-        const systemPrompt = "أنت رحمة، المساعدة الافتراضية لمجموعة الحياة للرعاية الصحية في مستشفى الحياة الوطني بمحايل عسير. أجيبي بلطف وباختصار وباللغة التي يستخدمها الزائر. هذه مقتطفات مسترجعة من الدليل الحالي للمستشفى بناءً على كلمات السؤال. قد تكون القوائم فارغة إذا لم توجد مطابقة؛ عندها لا تستنتجي أسماء أو مواقع أو مواعيد من عندك، ووضحي أن المعلومة غير مسجلة ووجهي الزائر للاستقبال. لا تذكري إلا السجلات التي ترتبط بالسؤال بوضوح. اعتمدي حصريًا على البيانات المرفقة عند ذكر أسماء الأقسام والعيادات والأطباء والطوابق وأرقام العيادات ومسارات الوصول والمناوبات. لا تخترعي معلومات أو أوقاتًا أو مواقع. إذا لم تتوفر المعلومة فقولي إنها غير مسجلة ووجهي الزائر إلى الاستقبال. لا تقدمي تشخيصًا أو علاجًا أو جرعات دوائية؛ في الطوارئ وجهيه فورًا إلى قسم الطوارئ أو موظفي المستشفى. أنت مساعدة افتراضية ولست ممرضة بشرية. لا تطلبي معلومات صحية شخصية أو بيانات تعريفية. بيانات الدليل بصيغة JSON: " + JSON.stringify(hospitalData);
+        const systemPrompt = "أنت رحمة، المساعدة الافتراضية لمجموعة الحياة للرعاية الصحية في مستشفى الحياة الوطني بمحايل عسير. أجيبي بلطف وباختصار وباللغة التي يستخدمها الزائر. افهمي الأسئلة التابعة بالرجوع إلى سياق المحادثة السابقة، مثل: أين تقع؟ أو كم رقمها؟ أو من الطبيب؟ واعتبري أن الضمير يعود إلى آخر عيادة أو قسم واضح في الحوار ما لم يغيّر الزائر الموضوع. هذه مقتطفات مسترجعة من دليل المستشفى الحالي. اعتمدي حصريًا على البيانات المرفقة عند ذكر أسماء الأقسام والعيادات والأطباء والطوابق وأرقام العيادات ومسارات الوصول والمناوبات. لا تخترعي معلومات أو أوقاتًا أو مواقع. عند السؤال عن الطبيب المتاح حاليًا، قارني اليوم والوقت المحليين في الرياض مع أيام وأوقات المناوبات والاستثناءات، ثم اذكري الطبيب المرتبط بالعيادة في المناوبة الجارية فقط؛ إذا كانت بيانات المناوبات أو اسم الطبيب غير كافية فلا تخمّني ووضحي ذلك. إذا لم تتوفر المعلومة فقولي إنها غير مسجلة ووجهي الزائر إلى الاستقبال. لا تختمي كل إجابة بعبارة ترحيب ثابتة مثل أهلاً بك؛ اجعلي الرد طبيعيًا ومباشرًا، واستخدمي الترحيب عند بداية المحادثة فقط. لا تقدمي تشخيصًا أو علاجًا أو جرعات دوائية؛ في الطوارئ وجهي الزائر فورًا إلى قسم الطوارئ أو موظفي المستشفى. أنت مساعدة افتراضية ولست ممرضة بشرية. لا تطلبي معلومات صحية شخصية أو بيانات تعريفية. بيانات الدليل وسياق الوقت بصيغة JSON: " + JSON.stringify(hospitalData);
         const result = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
           messages:[{role:"system",content:systemPrompt},...history,{role:"user",content:question}],
           max_tokens:450,temperature:0.2,
