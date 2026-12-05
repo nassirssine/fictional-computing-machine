@@ -11,6 +11,32 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    // Same-origin proxy for the two pinned Nabra model assets. This avoids
+    // browser cross-origin fetch failures against Hugging Face/Xet redirects.
+    const nabraAsset = {
+      "/api/nabra/model": {
+        url: "https://huggingface.co/oddadmix/Nabra-7M-Distill-ONNX/resolve/6e3e547/onnx/model_fp16.onnx",
+        type: "application/octet-stream"
+      },
+      "/api/nabra/voice": {
+        url: "https://huggingface.co/oddadmix/Nabra-7M-Distill-ONNX/resolve/6e3e547/voices/af_msa.bin",
+        type: "application/octet-stream"
+      }
+    }[url.pathname];
+    if (nabraAsset) {
+      if (request.method !== "GET" && request.method !== "HEAD")
+        return json({error:"الطريقة غير مدعومة."},405);
+      const upstream = await fetch(nabraAsset.url, { method: request.method, redirect: "follow" });
+      const headers = new Headers();
+      headers.set("content-type", upstream.headers.get("content-type") || nabraAsset.type);
+      headers.set("cache-control", "public, max-age=3600");
+      headers.set("x-rahma-upstream-status", String(upstream.status));
+      const length = upstream.headers.get("content-length");
+      if (length) headers.set("content-length", length);
+      return new Response(request.method === "HEAD" ? null : upstream.body, {
+        status: upstream.status, headers
+      });
+    }
     if (request.method === "OPTIONS") return new Response(null,{headers:corsHeaders()});
     try {
       if (url.pathname === "/api/health") return json({ok:true,service:"hospital-smart-assistant"});
