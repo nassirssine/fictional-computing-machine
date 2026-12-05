@@ -41,8 +41,12 @@ export default {
         const terms = normalize(question).split(/\s+)/.filter(word => word.length > 1 && !["من","في","على","الى","عن","هل","ما","متى","كيف","اريد","ابي","لو","سمحت","وين","ايش"].includes(word));
         const rankRows = (rows, limit) => rows.map(row => {
           const haystack = normalize(Object.values(row).join(" "));
-          return {row,score:terms.reduce((sum,term)=>sum+(haystack.includes(term)?1:0),0)};
-        }).sort((a,b)=>b.score-a.score).slice(0,limit).map(item=>item.row);
+          const score = terms.reduce((sum,term)=>sum+(haystack.includes(term)?1:0),0);
+          return {row,score};
+        }).filter(item => item.score > 0)
+          .sort((a,b)=>b.score-a.score)
+          .slice(0,limit)
+          .map(item=>item.row);
         const needsSchedule = /دوام|مناوب|مناوبه|مواعيد|موعد|يفتح|يعمل|ساعات|وقت|متى/.test(normalize(question));
         const hospitalData = {
           departments:rankRows(deps.results,12),
@@ -50,7 +54,7 @@ export default {
           doctors:rankRows(doctors.results,18),
           shiftSettings:needsSchedule?shifts.results:[]
         };
-        const systemPrompt = "أنت رحمة، المساعدة الافتراضية لمجموعة الحياة للرعاية الصحية في مستشفى الحياة الوطني بمحايل عسير. أجيبي بلطف وباختصار وباللغة التي يستخدمها الزائر. هذه مقتطفات مسترجعة من الدليل الحالي للمستشفى؛ قد تكون بعض النتائج غير مطابقة تمامًا للسؤال، لذا لا تذكري إلا السجلات التي ترتبط به بوضوح. اعتمدي حصريًا على البيانات المرفقة عند ذكر أسماء الأقسام والعيادات والأطباء والطوابق وأرقام العيادات ومسارات الوصول والمناوبات. لا تخترعي معلومات أو أوقاتًا أو مواقع. إذا لم تتوفر المعلومة فقولي إنها غير مسجلة ووجهي الزائر إلى الاستقبال. لا تقدمي تشخيصًا أو علاجًا أو جرعات دوائية؛ في الطوارئ وجهيه فورًا إلى قسم الطوارئ أو موظفي المستشفى. أنت مساعدة افتراضية ولست ممرضة بشرية. لا تطلبي معلومات صحية شخصية أو بيانات تعريفية. بيانات الدليل بصيغة JSON: " + JSON.stringify(hospitalData);
+        const systemPrompt = "أنت رحمة، المساعدة الافتراضية لمجموعة الحياة للرعاية الصحية في مستشفى الحياة الوطني بمحايل عسير. أجيبي بلطف وباختصار وباللغة التي يستخدمها الزائر. هذه مقتطفات مسترجعة من الدليل الحالي للمستشفى بناءً على كلمات السؤال. قد تكون القوائم فارغة إذا لم توجد مطابقة؛ عندها لا تستنتجي أسماء أو مواقع أو مواعيد من عندك، ووضحي أن المعلومة غير مسجلة ووجهي الزائر للاستقبال. لا تذكري إلا السجلات التي ترتبط بالسؤال بوضوح. اعتمدي حصريًا على البيانات المرفقة عند ذكر أسماء الأقسام والعيادات والأطباء والطوابق وأرقام العيادات ومسارات الوصول والمناوبات. لا تخترعي معلومات أو أوقاتًا أو مواقع. إذا لم تتوفر المعلومة فقولي إنها غير مسجلة ووجهي الزائر إلى الاستقبال. لا تقدمي تشخيصًا أو علاجًا أو جرعات دوائية؛ في الطوارئ وجهيه فورًا إلى قسم الطوارئ أو موظفي المستشفى. أنت مساعدة افتراضية ولست ممرضة بشرية. لا تطلبي معلومات صحية شخصية أو بيانات تعريفية. بيانات الدليل بصيغة JSON: " + JSON.stringify(hospitalData);
         const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
           messages:[{role:"system",content:systemPrompt},...history,{role:"user",content:question}],
           max_tokens:450,temperature:0.2
