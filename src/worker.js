@@ -38,7 +38,8 @@ export default {
           env.DB.prepare("SELECT shift_key,from_time,to_time,days,overrides FROM shift_settings ORDER BY shift_key").all()
         ]);
         const normalize = value => String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^\p{L}\p{N}]+/gu," ").trim();
-        const terms = normalize(question).split(/\s+)/.filter(word => word.length > 1 && !["من","في","على","الى","عن","هل","ما","متى","كيف","اريد","ابي","لو","سمحت","وين","ايش"].includes(word));
+        const stopWords = new Set(["من","في","على","الى","عن","هل","ما","متى","كيف","اريد","ابي","لو","سمحت","وين","ايش"]);
+        const terms = normalize(question).split(/\s+/).filter(word => word.length > 1 && !stopWords.has(word));
         const rankRows = (rows, limit) => rows.map(row => {
           const haystack = normalize(Object.values(row).join(" "));
           const score = terms.reduce((sum,term)=>sum+(haystack.includes(term)?1:0),0);
